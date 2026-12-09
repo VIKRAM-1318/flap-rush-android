@@ -62,6 +62,9 @@
   var score = 0;
   var best = 0;
   var frame = 0;
+  var lastTs = 0;
+  var lastPipeTop = null;
+  var dlDismissed = false;
   var bird = { x: 96, y: 230, vy: 0, r: 15, rot: 0 };
   var pipes = [];
   var sparks = [];
@@ -84,6 +87,7 @@
     score = 0;
     pipes = [];
     sparks = [];
+    lastPipeTop = null;
     spawnDist = 20;
     bird = { x: W * 0.28, y: H * 0.44, vy: 0, r: 15, rot: 0 };
     $("demoScore").textContent = "0";
@@ -97,34 +101,48 @@
       demoMode = "play";
       score = 0;
       pipes = [];
+      lastPipeTop = null;
+      dlDismissed = false;
+      $("demoDownloadPop").hidden = true;
       spawnDist = 30;
       bird = { x: W * 0.28, y: H * 0.45, vy: 0, r: 15, rot: 0 };
       $("demoPrompt").style.display = "none";
       $("demoScore").textContent = "0";
     }
-    bird.vy = -7.8;
+    bird.vy = -5.0;
     for (var i = 0; i < 4; i++) {
-      sparks.push({ x: bird.x - 10, y: bird.y + 6, vx: -1 - Math.random() * 1.5, vy: (Math.random() - 0.5) * 2, life: 1, color: curSkin.body });
+      sparks.push({ x: bird.x - 10, y: bird.y + 6, vx: -0.9 - Math.random() * 1.2, vy: (Math.random() - 0.5) * 1.6, life: 1, color: curSkin.body });
     }
   }
 
-  function stepDemo() {
-    frame += 1;
+  function stepDemo(dt) {
+    var step = Math.min(32, dt || 16.6667) / 16.6667;
+    frame += step;
     var gY = H * 0.93;
     if (demoMode === "play") {
       var lv = Math.min(50, Math.floor(score / 5) + 1);
       $("demoLevelPill").textContent = "LV " + lv;
-      var spd = 2.4 + (lv - 1) * 0.05;
-      var gap = Math.max(115, 158 - (lv - 1));
-      bird.vy = Math.min(10.5, bird.vy + 0.42);
-      bird.y += bird.vy;
-      bird.rot = Math.max(-0.45, Math.min(1.15, bird.vy * 0.085));
+      var spd = (1.15 + (lv - 1) * 0.025) * step;
+      var gap = Math.max(138, 178 - (lv - 1) * 0.8);
+      bird.vy = Math.min(6.2, bird.vy + 0.21 * step);
+      bird.y += bird.vy * step;
+      bird.rot = Math.max(-0.42, Math.min(1.05, bird.vy * 0.11));
 
       spawnDist -= spd;
       if (spawnDist <= 0) {
-        var top = 48 + Math.random() * Math.max(40, gY - gap - 96);
-        pipes.push({ x: W + 24, top: top, gap: gap, w: 58, passed: false });
-        spawnDist = 195;
+        var minTop = 48;
+        var maxTop = Math.max(minTop, gY - gap - 48);
+        var top;
+        if (lastPipeTop == null) {
+          top = minTop + (0.25 + Math.random() * 0.5) * (maxTop - minTop);
+        } else {
+          var low = Math.max(minTop, lastPipeTop - 110);
+          var high = Math.min(maxTop, lastPipeTop + 110);
+          top = low + Math.random() * (high - low);
+        }
+        lastPipeTop = top;
+        pipes.push({ x: W + 24, top: top, gap: gap, w: 56, passed: false });
+        spawnDist = 205;
       }
 
       for (var i = pipes.length - 1; i >= 0; i--) {
@@ -143,6 +161,9 @@
           if (score > best) best = score;
           $("demoScore").textContent = String(score);
           $("demoBestPill").textContent = "BEST " + best;
+          if (score >= 10 && !dlDismissed) {
+            $("demoDownloadPop").hidden = false;
+          }
         }
         if (p.x + p.w < -40) pipes.splice(i, 1);
       }
@@ -152,14 +173,14 @@
         $("demoPrompt").textContent = "Crashed! Tap to fly again";
       }
     } else {
-      bird.y = H * 0.44 + Math.sin(frame * 0.05) * 10;
-      bird.rot = Math.sin(frame * 0.05 + 0.5) * 0.08;
+      bird.y = H * 0.44 + Math.sin(frame * 0.045) * 10;
+      bird.rot = Math.sin(frame * 0.045 + 0.5) * 0.08;
     }
 
     for (var s = sparks.length - 1; s >= 0; s--) {
-      sparks[s].x += sparks[s].vx;
-      sparks[s].y += sparks[s].vy;
-      sparks[s].life -= 0.035;
+      sparks[s].x += sparks[s].vx * step;
+      sparks[s].y += sparks[s].vy * step;
+      sparks[s].life -= 0.032 * step;
       if (sparks[s].life <= 0) sparks.splice(s, 1);
     }
   }
@@ -238,13 +259,27 @@
     ctx.restore();
   }
 
-  function loopDemo() {
-    stepDemo();
+  function loopDemo(ts) {
+    if (!lastTs) lastTs = ts;
+    var dt = ts - lastTs;
+    lastTs = ts;
+    stepDemo(dt);
     drawDemo();
     requestAnimationFrame(loopDemo);
   }
 
+  $("demoDownloadPop").addEventListener("pointerdown", function (e) {
+    e.stopPropagation();
+  });
+
+  $("demoDlClose").addEventListener("click", function (e) {
+    e.stopPropagation();
+    dlDismissed = true;
+    $("demoDownloadPop").hidden = true;
+  });
+
   $("phoneStage").addEventListener("pointerdown", function (e) {
+    if (e.target.closest("#demoDownloadPop")) return;
     e.preventDefault();
     demoFlap();
   });
