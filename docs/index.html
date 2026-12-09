@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none';" />
+    <meta name="theme-color" content="#04020d" />
+    <link rel="icon" href="data:," />
+    <title>Flap Rush — 50-Level Offline Neon Arcade for Android</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="grid-bg" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <nav class="nav">
+        <a class="brand" href="#top">
+          <span class="brand-mark">FR</span>
+          <span>Flap Rush</span>
+        </a>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#campaign">50 Levels</a>
+          <a href="#download">Download APK</a>
+          <a class="nav-cta" href="#support">☕ Buy Coffee</a>
+        </div>
+      </nav>
+
+      <!-- ================= HERO ================= -->
+      <header class="hero" id="top">
+        <div>
+          <span class="eyebrow">Android 7.0+ · Zero Ads · Zero Permissions</span>
+          <h1>50 Levels.<br /><span class="grad">Pure Neon Arcade.</span></h1>
+          <p class="hero-lead">
+            Tap to fly through 250 precision-tuned gates across 50 levels. Unlock 14 skins and 6 visual worlds with earned coins, chase near-miss combos, earn milestone certificates, and play anywhere offline.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn primary" href="flap-rush.apk" download="Flap-Rush-v1.1.0.apk">
+              Download APK · v1.1.0 (2.95 MB)
+            </a>
+            <a class="btn gold" href="#support">
+              ☕ Buy Me a Coffee
+            </a>
+          </div>
+
+          <div class="hero-specs">
+            <div class="spec-chip"><b>50</b><span>Campaign Levels</span></div>
+            <div class="spec-chip"><b>14</b><span>Bird Skins</span></div>
+            <div class="spec-chip"><b>6</b><span>Neon Worlds</span></div>
+            <div class="spec-chip"><b>0</b><span>Permissions</span></div>
+          </div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone-bezel">
+            <div class="phone-screen" id="phoneStage">
+              <canvas id="demoCanvas" aria-label="Interactive Flap Rush playable demo"></canvas>
+              <div class="demo-hud">
+                <span class="demo-pill" id="demoLevelPill">PREVIEW</span>
+                <span class="demo-pill" id="demoBestPill">BEST 0</span>
+              </div>
+              <div class="demo-score" id="demoScore">0</div>
+              <div class="demo-prompt" id="demoPrompt">Tap or press Space to play live demo</div>
+            </div>
+          </div>
+          <div class="demo-controls" id="demoControls" aria-label="Live demo skin and environment selector"></div>
+        </div>
+      </header>
+
+      <!-- ================= FEATURES ================= -->
+      <section class="section" id="features">
+        <div class="section-head">
+          <div class="kicker">Built For Replayability</div>
+          <h2>Everything inside one 3 MB offline APK</h2>
+          <p>No accounts, no trackers, no ad networks, and no internet permission required.</p>
+        </div>
+
+        <div class="cards-3">
+          <article class="card">
+            <h3>3 Difficulty Modes</h3>
+            <p>Play Easy, Normal (default), or Rush mode with fair step-clamped pipe generation across all 250 pipes.</p>
+          </article>
+          <article class="card">
+            <h3>Combos &amp; Near-Misses</h3>
+            <p>Chain consecutive gates for up to 3x multipliers and skim pipe edges for instant NEAR MISS +2 bonuses.</p>
+          </article>
+          <article class="card">
+            <h3>14 Skins &amp; 6 Environments</h3>
+            <p>Spend earned coins on Neon Blue, Cyber Pink, Pixel Ghost, Ice, Legendary Prism, Synthwave, Electric Storm, and more.</p>
+          </article>
+          <article class="card">
+            <h3>Daily &amp; Weekly Objectives</h3>
+            <p>Locally generated daily and weekly missions with persistent progress and clock-safe reward claiming.</p>
+          </article>
+          <article class="card">
+            <h3>Secret Rewards &amp; Certificates</h3>
+            <p>Unlock hidden skins for clearing Level 10 without dying, 25-pipe streaks, 100-point runs, and exportable Level 10/25/50 certificates.</p>
+          </article>
+          <article class="card">
+            <h3>6-Char Friend Invite Codes</h3>
+            <p>Swap checksummed offline invite codes with friends to unlock Violet Storm, bonus revives, and coins.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= 50-LEVEL CAMPAIGN ================= -->
+      <section class="section" id="campaign">
+        <div class="section-head">
+          <div class="kicker">5 Pipes Per Level · 250 Gates Total</div>
+          <h2>Five Sectors to the Crown</h2>
+          <p>Difficulty scales smoothly from Neon Skyline to Crown Circuit while keeping every jump physically reachable.</p>
+        </div>
+
+        <div class="sectors">
+          <div class="sector-card">
+            <div class="lv">LEVELS 01–10</div>
+            <div class="nm">Neon Skyline</div>
+            <div class="cert">Lv 10 · Bronze Cert</div>
+          </div>
+          <div class="sector-card">
+            <div class="lv">LEVELS 11–20</div>
+            <div class="nm">Grid Runner</div>
+          </div>
+          <div class="sector-card">
+            <div class="lv">LEVELS 21–30</div>
+            <div class="nm">Hyperlane</div>
+            <div class="cert">Lv 25 · Silver Cert</div>
+          </div>
+          <div class="sector-card">
+            <div class="lv">LEVELS 31–40</div>
+            <div class="nm">Apex Pulse</div>
+          </div>
+          <div class="sector-card">
+            <div class="lv">LEVELS 41–50</div>
+            <div class="nm">Crown Circuit</div>
+            <div class="cert">Lv 50 · Gold Cert</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= DOWNLOAD APK ================= -->
+      <section class="section" id="download">
+        <div class="section-head">
+          <div class="kicker">Direct Android Download</div>
+          <h2>Get Flap Rush v1.1.0</h2>
+          <p>Compiled with Android SDK 34 (`minSdk 24`). Runs completely offline in airplane mode.</p>
+        </div>
+
+        <div class="download-box">
+          <div>
+            <h3 style="margin:0 0 8px;font-size:1.3rem;">flap-rush.apk (Debug Signed · 2.95 MB)</h3>
+            <p style="margin:0 0 16px;color:var(--muted);font-weight:600;">
+              Verified zero-permission APK. Only Android's internal receiver permission is declared—no INTERNET, no storage, and no location access.
+            </p>
+            <div class="cta-row" style="margin-bottom:0;">
+              <a class="btn primary" href="flap-rush.apk" download="Flap-Rush-v1.1.0.apk">
+                Download APK Now
+              </a>
+              <a class="btn" href="https://github.com/VIKRAM-1318/flap-rush-android/actions" target="_blank" rel="noopener noreferrer">
+                GitHub Actions Builds
+              </a>
+            </div>
+            <div class="hash-box">
+              <code>SHA-256: 003453050C89B6B20CBA325F64EFB6EEE18ABEC0EFE7AA1D1358680257DF5952</code>
+              <button class="mini-pill active" id="copyHashBtn" type="button">Copy</button>
+            </div>
+          </div>
+
+          <div class="step-list">
+            <div class="install-step">
+              <span class="num">1</span>
+              <div><b>Download `Flap-Rush-v1.1.0.apk`</b><div style="color:var(--muted);font-size:.86rem;">Save the APK directly to your Android phone or transfer via USB.</div></div>
+            </div>
+            <div class="install-step">
+              <span class="num">2</span>
+              <div><b>Allow App Install</b><div style="color:var(--muted);font-size:.86rem;">When Android prompts, enable "Allow from this source" in Settings.</div></div>
+            </div>
+            <div class="install-step">
+              <span class="num">3</span>
+              <div><b>Tap Install &amp; Play</b><div style="color:var(--muted);font-size:.86rem;">Launch Flap Rush offline—even with Wi-Fi and mobile data turned off.</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= DONATION & BUY ME A COFFEE ================= -->
+      <section class="section" id="support">
+        <div class="section-head">
+          <div class="kicker">Support Indie Development</div>
+          <h2>Donate or Buy Me a Coffee</h2>
+          <p>Flap Rush is 100% free with zero ads and zero pay-to-win mechanics. If you enjoy the game, support development with whatever amount fits your budget.</p>
+        </div>
+
+        <div class="coffee-box">
+          <div>
+            <h3 style="margin:0 0 6px;font-size:1.15rem;">1. Choose UPI ID</h3>
+            <div class="seg-grid" id="upiSelector">
+              <button class="seg-btn active" data-upi="9182861548@ibl" type="button">9182861548@ibl</button>
+              <button class="seg-btn" data-upi="9182861548-2@ybl" type="button">9182861548-2@ybl</button>
+            </div>
+
+            <h3 style="margin:18px 0 6px;font-size:1.15rem;">2. Donate Based on Your Capability (INR)</h3>
+            <div class="amt-grid" id="amtSelector">
+              <button class="seg-btn active" data-amt="0" type="button">Any</button>
+              <button class="seg-btn" data-amt="10" type="button">₹10</button>
+              <button class="seg-btn" data-amt="29" type="button">₹29</button>
+              <button class="seg-btn" data-amt="49" type="button">₹49</button>
+              <button class="seg-btn" data-amt="99" type="button">₹99</button>
+              <button class="seg-btn" data-amt="199" type="button">₹199</button>
+            </div>
+            <input class="amt-input" id="customAmtInput" type="number" min="1" max="100000" step="1" placeholder="Enter any custom amount in ₹ (or leave empty for Any)" />
+
+            <div class="cta-row" style="margin-top:16px;margin-bottom:0;">
+              <a class="btn gold" id="upiOpenLink" href="upi://pay?pa=9182861548%40ibl&pn=Flap%20Rush&cu=INR">
+                ☕ Open UPI App
+              </a>
+              <button class="btn" id="copyUpiBtn" type="button">Copy UPI ID</button>
+              <button class="btn pink" id="downloadQrBtn" type="button">Save QR PNG</button>
+            </div>
+          </div>
+
+          <div class="qr-card">
+            <div class="qr-frame">
+              <canvas id="landingQrCanvas" aria-label="Dynamic UPI payment QR code"></canvas>
+            </div>
+            <div class="qr-meta" id="upiMetaText">UPI ID: <b>9182861548@ibl</b> · Amount: <b>Any</b></div>
+            <div style="font-size:0.76rem;color:var(--muted);font-weight:600;">
+              Generated locally in your browser · Scan with GPay, PhonePe, Paytm, or BHIM
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>Flap Rush · Offline Neon Arcade for Android (`com.vikram.flaprush`)</span>
+        <span>No Ads · No Accounts · No Tracking</span>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="qr.js"></script>
+    <script src="landing.js"></script>
+  </body>
+</html>

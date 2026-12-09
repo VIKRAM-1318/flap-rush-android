@@ -2,1416 +2,452 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0d0620" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="application-name" content="Flap Rush" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+    <meta name="theme-color" content="#050211" />
     <link rel="icon" href="data:," />
     <title>Flap Rush</title>
-    <style>
-      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
-      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
-
-      :root{
-        --bg:#06020f;
-        --bg2:#0d0620;
-        --panel:rgba(255,255,255,.045);
-        --panel-border:rgba(255,255,255,.10);
-        --ink:#f4f1ff;
-        --muted:#b6aede;
-        --cyan:#2ee6ff;
-        --pink:#ff3ea5;
-        --lime:#b6ff3c;
-        --violet:#8b5cff;
-        --gold:#ffd23c;
-        --bronze:#ff9a5c;
-        --silver:#dfe8ff;
-        --danger:#ff5470;
-        --radius:22px;
-        color-scheme:dark;
-      }
-      @media (prefers-color-scheme: light){
-        :root{
-          --bg:#0a0420;
-          --bg2:#150a33;
-          color-scheme:dark light;
-        }
-      }
-      *{ box-sizing:border-box; }
-      html{ scroll-behavior:smooth; }
-      body{
-        margin:0;
-        font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        color:var(--ink);
-        background:
-          radial-gradient(900px 500px at 85% -10%, rgba(139,92,255,.35), transparent 60%),
-          radial-gradient(800px 480px at -10% 30%, rgba(46,230,255,.16), transparent 55%),
-          radial-gradient(700px 500px at 110% 75%, rgba(255,62,165,.18), transparent 55%),
-          linear-gradient(180deg, var(--bg2), var(--bg) 55%);
-        min-height:100vh;
-        overflow-x:hidden;
-      }
-      .stars{
-        position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.7;
-        background-image:
-          radial-gradient(1.5px 1.5px at 12% 22%, #fff 50%, transparent 51%),
-          radial-gradient(1px 1px at 68% 12%, #cfe9ff 50%, transparent 51%),
-          radial-gradient(1.5px 1.5px at 84% 38%, #fff 50%, transparent 51%),
-          radial-gradient(1px 1px at 34% 55%, #ffe3f4 50%, transparent 51%),
-          radial-gradient(1.5px 1.5px at 52% 78%, #fff 50%, transparent 51%),
-          radial-gradient(1px 1px at 92% 66%, #d9fff2 50%, transparent 51%),
-          radial-gradient(1px 1px at 22% 88%, #fff 50%, transparent 51%),
-          radial-gradient(1.5px 1.5px at 45% 8%, #fff 50%, transparent 51%);
-      }
-      .wrap{ position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:20px 16px 48px; }
-
-      /* ---------- Header ---------- */
-      header.hero{ text-align:center; padding:14px 6px 20px; }
-      .hero h1{
-        font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight:900;
-        font-size:clamp(2.6rem, 9vw, 4.6rem); line-height:.95; margin:0;
-        letter-spacing:.01em; text-transform:uppercase;
-        background:linear-gradient(92deg, var(--cyan) 5%, #7dfcd4 30%, var(--lime) 52%, var(--gold) 74%, var(--pink) 98%);
-        -webkit-background-clip:text; background-clip:text; color:transparent;
-        filter:drop-shadow(0 0 22px rgba(46,230,255,.35));
-      }
-      .hero p{ color:var(--muted); font-size:clamp(1rem, 2.6vw, 1.15rem); font-weight:600; margin:12px auto 0; max-width:560px; }
-      .hero .chips{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:16px; }
-      .chip{
-        font-size:.8rem; font-weight:800; letter-spacing:.04em; padding:8px 14px; border-radius:999px;
-        border:1px solid var(--panel-border); background:var(--panel); color:var(--ink);
-      }
-      .chip b{ color:var(--cyan); }
-      .chip.pink b{ color:var(--pink); }
-      .chip.lime b{ color:var(--lime); }
-
-      /* ---------- Layout ---------- */
-      .layout{ display:grid; grid-template-columns:minmax(0,480px) 1fr; gap:22px; align-items:start; }
-      @media (max-width:900px){ .layout{ grid-template-columns:1fr; } .stage-col{ max-width:480px; margin:0 auto; width:100%; } }
-
-      /* ---------- Game stage ---------- */
-      .stage-frame{
-        position:relative; border-radius:30px; padding:3px;
-        background:linear-gradient(160deg, var(--cyan), var(--violet) 45%, var(--pink) 80%, var(--gold));
-        box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 24px 70px rgba(139,92,255,.35), 0 0 60px rgba(46,230,255,.18);
-      }
-      .stage{
-        position:relative; border-radius:27px; overflow:hidden; background:#0a0620;
-        aspect-ratio: 3 / 4.1; touch-action:none; user-select:none; -webkit-user-select:none;
-      }
-      @media (max-width:520px){ .stage{ aspect-ratio: 3 / 4.35; } }
-      canvas#game{ position:absolute; inset:0; width:100%; height:100%; display:block; }
-      .scanlines{
-        position:absolute; inset:0; pointer-events:none; z-index:3; mix-blend-mode:overlay; opacity:.35;
-        background:repeating-linear-gradient(0deg, rgba(255,255,255,.09) 0 1px, transparent 1px 4px);
-      }
-      .vignette{ position:absolute; inset:0; pointer-events:none; z-index:3; box-shadow:inset 0 0 90px rgba(2,0,12,.75); border-radius:27px; }
-
-      .hud{
-        position:absolute; top:0; left:0; right:0; z-index:9;
-        display:flex; align-items:flex-start; justify-content:space-between; padding:12px 12px 0; pointer-events:none;
-      }
-      .hud .pill{
-        pointer-events:auto; display:inline-flex; align-items:center; gap:6px;
-        background:rgba(5,2,18,.62); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(6px);
-        border-radius:999px; padding:6px 12px; font-weight:800; font-size:.82rem; min-height:36px;
-      }
-      .hud .pill .dot{ width:8px; height:8px; border-radius:50%; background:var(--lime); box-shadow:0 0 10px var(--lime); }
-      .hud-score{
-        position:absolute; top:44px; left:0; right:0; text-align:center; pointer-events:none; z-index:9;
-        font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight:900; font-size:clamp(3rem, 14vw, 4.2rem);
-        color:#fff; text-shadow:0 0 24px rgba(46,230,255,.75), 0 4px 0 rgba(0,0,0,.35);
-      }
-      .hud-best{ position:absolute; top:128px; left:0; right:0; text-align:center; z-index:9; pointer-events:none; color:rgba(255,255,255,.75); font-weight:800; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; }
-      .hud-score, .hud-best{ transition:opacity .2s ease; }
-      .stage.ui-overlay .hud-score, .stage.ui-overlay .hud-best{ opacity:0; }
-      .icon-btn{
-        pointer-events:auto; width:40px; height:40px; min-height:40px; border-radius:50%;
-        border:1px solid rgba(255,255,255,.18); background:rgba(5,2,18,.62); color:#fff; cursor:pointer;
-        display:inline-flex; align-items:center; justify-content:center; backdrop-filter:blur(6px);
-      }
-      .icon-btn svg{ width:19px; height:19px; }
-      .hud-btns{ display:flex; gap:8px; pointer-events:none; }
-
-      .level-toast{
-        position:absolute; left:50%; top:34%; transform:translate(-50%,-50%) scale(.8); z-index:6; pointer-events:none;
-        text-align:center; opacity:0; transition:opacity .25s ease, transform .25s ease; width:92%;
-      }
-      .level-toast.show{ opacity:1; transform:translate(-50%,-50%) scale(1); }
-      .level-toast .lv{
-        font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight:900; font-size:clamp(1.5rem,6.5vw,2.2rem);
-        background:linear-gradient(90deg, var(--gold), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent;
-        filter:drop-shadow(0 0 16px rgba(255,210,60,.45));
-      }
-      .level-toast .msg{ color:#fff; font-weight:800; font-size:1.02rem; text-shadow:0 2px 14px rgba(0,0,0,.8); margin-top:4px; }
-
-      /* overlays */
-      .overlay{
-        position:absolute; inset:0; z-index:8; display:flex; flex-direction:column; align-items:center; justify-content:center;
-        text-align:center; padding:24px 20px; background:radial-gradient(120% 90% at 50% 0%, rgba(20,8,50,.55), rgba(4,1,14,.88));
-        backdrop-filter:blur(2px);
-      }
-      .overlay[hidden]{ display:none; }
-      .overlay h2{
-        font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight:900; margin:0 0 6px; text-transform:uppercase;
-        font-size:clamp(1.7rem, 7vw, 2.4rem); line-height:1.05;
-      }
-      .overlay .sub{ color:var(--muted); font-weight:700; margin:0 0 18px; max-width:340px; }
-      .big-play{
-        font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight:700; font-size:1.05rem; letter-spacing:.03em;
-        color:#0b0318; border:0; cursor:pointer; border-radius:999px; padding:16px 42px; min-height:56px;
-        background:linear-gradient(92deg, var(--lime), var(--cyan));
-        box-shadow:0 0 34px rgba(182,255,60,.45), 0 10px 26px rgba(0,0,0,.45);
-        transition:transform .15s ease;
-      }
-      .big-play:active{ transform:scale(.96); }
-      .tap-hint{ margin-top:14px; color:rgba(255,255,255,.65); font-weight:700; font-size:.85rem; }
-      .roast{
-        font-size:clamp(1.15rem, 5vw, 1.45rem); font-weight:800; color:#fff; margin:2px 0 4px; max-width:360px;
-      }
-      .final-stats{ display:flex; gap:10px; margin:14px 0 20px; flex-wrap:wrap; justify-content:center; }
-      .stat{
-        background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.13); border-radius:16px;
-        padding:10px 18px; min-width:96px;
-      }
-      .stat .n{ font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight:900; font-size:1.5rem; }
-      .stat .l{ font-size:.68rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-weight:800; }
-      .newbest{
-        display:none; font-weight:900; color:#0b0318; background:linear-gradient(90deg, var(--gold), #ffb03c);
-        padding:5px 14px; border-radius:999px; font-size:.8rem; letter-spacing:.05em; margin-bottom:8px;
-        box-shadow:0 0 22px rgba(255,210,60,.5);
-      }
-      .newbest.on{ display:inline-block; }
-      .btn-row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
-      .btn{
-        font-family:inherit; font-weight:800; font-size:.95rem; cursor:pointer; border-radius:999px;
-        padding:12px 22px; min-height:48px; border:1px solid rgba(255,255,255,.2);
-        background:rgba(255,255,255,.07); color:var(--ink); transition:transform .15s ease, background .15s ease;
-        display:inline-flex; align-items:center; gap:8px; justify-content:center;
-      }
-      .btn:active{ transform:scale(.96); }
-      .btn.primary{ background:linear-gradient(92deg, var(--lime), var(--cyan)); color:#0b0318; border:0; box-shadow:0 0 26px rgba(46,230,255,.35); }
-      .btn.pink{ background:linear-gradient(92deg, var(--pink), var(--violet)); color:#fff; border:0; box-shadow:0 0 26px rgba(255,62,165,.35); }
-      .btn.gold{ background:linear-gradient(92deg, var(--gold), #ff9a3c); color:#231200; border:0; box-shadow:0 0 26px rgba(255,210,60,.4); }
-      .btn[disabled]{ opacity:.45; cursor:not-allowed; box-shadow:none; }
-      .btn[hidden]{ display:none !important; }
-      .btn svg{ width:17px; height:17px; flex:none; }
-
-      .progress-track{ width:min(320px, 86%); height:10px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden; margin:4px auto 2px; border:1px solid rgba(255,255,255,.12); }
-      .progress-fill{ height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg, var(--cyan), var(--pink), var(--gold)); transition:width .5s ease; }
-      .progress-note{ font-size:.8rem; color:var(--muted); font-weight:700; }
-
-      /* ---------- Side panels ---------- */
-      .panels{ display:flex; flex-direction:column; gap:18px; min-width:0; }
-      .card{
-        background:var(--panel); border:1px solid var(--panel-border); border-radius:var(--radius);
-        padding:20px; backdrop-filter:blur(8px);
-      }
-      .card h3{
-        font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight:700; font-size:1.02rem; margin:0 0 4px;
-        display:flex; align-items:center; gap:10px;
-      }
-      .card h3 .tag{ margin-left:auto; font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size:.68rem; font-weight:800; letter-spacing:.12em; padding:4px 10px; border-radius:99px; border:1px solid var(--panel-border); color:var(--muted); text-transform:uppercase; }
-      .card p.lede{ color:var(--muted); font-weight:600; margin:0 0 14px; font-size:.93rem; }
-      label.field{ display:block; font-size:.75rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
-      input[type="text"]{
-        width:100%; font-family:inherit; font-weight:700; font-size:1rem; color:var(--ink);
-        background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.16); border-radius:14px;
-        padding:12px 14px; min-height:48px; outline:none;
-      }
-      input[type="text"]:focus{ border-color:var(--cyan); box-shadow:0 0 0 3px rgba(46,230,255,.2); }
-      .code-display{
-        display:flex; align-items:center; gap:10px; flex-wrap:wrap;
-        background:rgba(0,0,0,.35); border:1px dashed rgba(46,230,255,.45); border-radius:16px; padding:12px 14px;
-      }
-      .code-display .code{
-        font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight:900; font-size:1.7rem; letter-spacing:.22em; color:var(--cyan);
-        text-shadow:0 0 18px rgba(46,230,255,.55);
-      }
-      .code-display .spacer{ flex:1; }
-      .small-btn{
-        font-family:inherit; font-weight:800; font-size:.85rem; cursor:pointer; border-radius:12px;
-        padding:10px 16px; min-height:44px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:var(--ink);
-        display:inline-flex; align-items:center; gap:7px;
-      }
-      .small-btn:active{ transform:scale(.96); }
-      .small-btn svg{ width:15px; height:15px; }
-      .redeem-row{ display:flex; gap:10px; }
-      .redeem-row input{ flex:1; text-transform:uppercase; letter-spacing:.3em; font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight:700; text-align:center; }
-      .reward-note{ display:flex; gap:8px; align-items:flex-start; color:var(--muted); font-weight:600; font-size:.88rem; margin-top:12px; }
-      .reward-note svg{ width:17px; height:17px; flex:none; margin-top:1px; color:var(--lime); }
-      .msg-line{ min-height:1.3em; font-weight:800; font-size:.9rem; margin-top:10px; }
-      .msg-line.ok{ color:var(--lime); }
-      .msg-line.err{ color:var(--danger); }
-
-      /* skins */
-      .skins{ display:flex; gap:10px; flex-wrap:wrap; }
-      .skin{
-        flex:1 1 100px; border-radius:16px; border:1px solid var(--panel-border); background:rgba(0,0,0,.3);
-        padding:12px 8px 10px; text-align:center; cursor:pointer; color:var(--ink); font-family:inherit;
-      }
-      .skin .orb{ width:38px; height:38px; margin:0 auto 7px; border-radius:50%; position:relative; }
-      .skin .orb::after{ content:""; position:absolute; right:-7px; top:13px; border:6px solid transparent; }
-      .skin .nm{ font-weight:800; font-size:.8rem; display:block; }
-      .skin .st{ font-size:.68rem; color:var(--muted); font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
-      .skin.locked{ opacity:.45; cursor:not-allowed; }
-      .skin.active{ border-color:var(--cyan); box-shadow:0 0 0 1px var(--cyan), 0 0 18px rgba(46,230,255,.3); }
-
-      /* certificates */
-      .certs{ display:flex; flex-direction:column; gap:12px; }
-      .cert{
-        display:flex; gap:14px; align-items:center; border-radius:18px; padding:14px;
-        border:1px solid var(--panel-border); background:rgba(0,0,0,.28);
-      }
-      .cert .medal{
-        width:56px; height:56px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center;
-      }
-      .cert .medal svg{ width:28px; height:28px; }
-      .cert.bronze .medal{ background:radial-gradient(circle at 32% 28%, #ffc79a, #e07f3e 70%); box-shadow:0 0 20px rgba(255,154,92,.45); color:#3a1c00; }
-      .cert.silver .medal{ background:radial-gradient(circle at 32% 28%, #ffffff, #aebadd 70%); box-shadow:0 0 20px rgba(223,232,255,.4); color:#232c4a; }
-      .cert.gold .medal{ background:radial-gradient(circle at 32% 28%, #fff3b0, #f5b921 70%); box-shadow:0 0 24px rgba(255,210,60,.55); color:#3d2700; }
-      .cert.locked{ opacity:.55; }
-      .cert .info{ flex:1; min-width:0; }
-      .cert .info .t{ font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight:700; font-size:.95rem; }
-      .cert .info .d{ color:var(--muted); font-weight:600; font-size:.85rem; margin-top:2px; }
-      .cert .info .d b{ color:var(--ink); }
-
-      /* level road */
-      .road{ display:grid; grid-template-columns:repeat(10, 1fr); gap:6px; }
-      .road .cell{
-        aspect-ratio:1; border-radius:9px; display:flex; align-items:center; justify-content:center;
-        font-size:.68rem; font-weight:800; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.07); color:var(--muted);
-      }
-      .road .cell.done{ background:linear-gradient(140deg, rgba(46,230,255,.35), rgba(139,92,255,.35)); color:#fff; border-color:rgba(46,230,255,.4); }
-      .road .cell.mile{ border-color:rgba(255,210,60,.55); color:var(--gold); }
-      .road .cell.mile.done{ background:linear-gradient(140deg, rgba(255,210,60,.5), rgba(255,62,165,.4)); color:#fff; }
-      .road .cell{ font-family:inherit; padding:0; appearance:none; -webkit-appearance:none; cursor:pointer; min-height:0; }
-      .road .cell.locked{ opacity:.38; cursor:not-allowed; }
-      .road .cell.next{ border-color:rgba(46,230,255,.75); color:var(--cyan); box-shadow:0 0 12px rgba(46,230,255,.3); }
-      .road .cell svg{ width:12px; height:12px; display:block; }
-      .road-legend{ display:flex; gap:16px; flex-wrap:wrap; color:var(--muted); font-size:.8rem; font-weight:700; margin-top:12px; }
-      .road-legend span{ display:inline-flex; align-items:center; gap:6px; }
-      .road-legend i{ width:11px; height:11px; border-radius:3px; display:inline-block; }
-
-      .how{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
-      @media (max-width:560px){ .how{ grid-template-columns:1fr; } }
-      .how .step{ background:rgba(0,0,0,.28); border:1px solid var(--panel-border); border-radius:16px; padding:14px; }
-      .how .step .n{ font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight:900; font-size:1.3rem; color:var(--cyan); }
-      .how .step p{ margin:6px 0 0; color:var(--muted); font-weight:600; font-size:.9rem; }
-      .how .step p b{ color:var(--ink); }
-
-      footer{ text-align:center; color:var(--muted); font-weight:700; font-size:.85rem; padding:26px 10px 6px; }
-      footer .heart{ color:var(--pink); }
-
-      /* certificate modal */
-      .modal{
-        position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:16px;
-        background:rgba(3,0,12,.82); backdrop-filter:blur(6px);
-      }
-      .modal[hidden]{ display:none; }
-      .modal-box{
-        width:min(680px, 100%); background:#0d0724; border:1px solid rgba(255,255,255,.14); border-radius:24px;
-        padding:18px; box-shadow:0 30px 90px rgba(0,0,0,.6); max-height:92vh; overflow:auto;
-      }
-      .modal-box h3{ font-family:system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin:2px 0 12px; font-size:1.15rem; }
-      .modal-box img{ width:100%; height:auto; border-radius:14px; display:block; border:1px solid rgba(255,255,255,.12); }
-      .modal-box .btn-row{ margin-top:14px; }
-
-      .toast{
-        position:fixed; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        transform:translate(-50%, 20px); z-index:60; background:#171034; color:#fff; font-weight:800; font-size:.92rem;
-        border:1px solid rgba(46,230,255,.5); border-radius:999px; padding:12px 22px; opacity:0; pointer-events:none;
-        transition:opacity .25s ease, transform .25s ease; box-shadow:0 12px 40px rgba(0,0,0,.5); max-width:92vw; text-align:center;
-      }
-      .toast.show{ opacity:1; transform:translate(-50%, 0); }
-
-      @keyframes floaty{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-7px);} }
-      .floaty{ animation:floaty 3.2s ease-in-out infinite; }
-      @media (prefers-reduced-motion: reduce){
-        .floaty{ animation:none; }
-        html{ scroll-behavior:auto; }
-      }
-    </style>
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="stars" aria-hidden="true"></div>
-    <div class="wrap">
-      <header class="hero">
-        <h1>Flap Rush</h1>
-        <p>One tap. Fifty levels. Zero mercy. Fly the neon skyline, dodge the pipes, and climb from first flap to <b style="color:var(--gold)">FLAP LEGEND</b>.</p>
-        <div class="chips">
-          <span class="chip"><b>50</b> levels</span>
-          <span class="chip pink"><b>3</b> certificates to earn</span>
-          <span class="chip lime"><b>0</b> ads, ever</span>
-          <span class="chip"><b>1</b> thumb needed</span>
+    <div class="app-shell" id="appShell">
+      <canvas id="gameCanvas" aria-label="Flap Rush gameplay canvas"></canvas>
+
+      <!-- ================= HOME / MAIN MENU ================= -->
+      <section class="screen home-screen" id="view-home">
+        <div class="topbar">
+          <button class="pill-badge btn-like" id="homePilotBtn" type="button">
+            <span id="homePilotLabel">Pilot</span>
+          </button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="pill-badge btn-like" id="homeSupportBtn" type="button" aria-label="Buy me a coffee">
+              <span>☕ Support</span>
+            </button>
+            <span class="pill-badge" aria-label="Coins">
+              <span class="coin-dot"></span>
+              <span id="homeCoins">0</span>
+            </span>
+            <button class="icon-btn" id="homeSettingsBtn" type="button" aria-label="Settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
         </div>
-      </header>
 
-      <div class="layout">
-        <!-- ================= GAME ================= -->
-        <div class="stage-col">
-          <div class="stage-frame">
-            <div class="stage" id="stage">
-              <canvas id="game" aria-label="Flap Rush game area"></canvas>
-              <div class="scanlines"></div>
-              <div class="vignette"></div>
+        <div class="hero-brand">
+          <button class="brand-btn" id="brandSecretBtn" type="button" aria-label="Flap Rush">
+            <span class="brand-title">FLAP RUSH</span>
+            <span class="brand-sub">50 Levels · Offline Arcade</span>
+          </button>
+          <div class="home-summary">
+            <button class="diff-pill" id="homeDiffBtn" type="button">Mode: Normal</button>
+            <span class="pill-badge" style="min-height:36px;font-size:.78rem;">Best <span id="homeBest">0</span></span>
+            <span class="pill-badge" style="min-height:36px;font-size:.78rem;" id="homeProgress">0 / 50</span>
+          </div>
+        </div>
 
-              <div class="hud">
-                <span class="pill"><span class="dot"></span><span id="hudLevel">LEVEL 1</span></span>
-                <div class="hud-btns">
-                  <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">
-                    <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>
-                    <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-                  </button>
-                  <button class="icon-btn" id="pauseBtn" aria-label="Pause game">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-                  </button>
-                </div>
-              </div>
-              <div class="hud-score" id="hudScore">0</div>
-              <div class="hud-best" id="hudBest">Best 0</div>
+        <div class="home-actions">
+          <div class="primary-row" id="primaryActionRow">
+            <button class="btn primary" id="playBtn" type="button">PLAY</button>
+            <button class="btn secondary" id="continueBtn" type="button" hidden>CONTINUE</button>
+          </div>
 
-              <div class="level-toast" id="levelToast">
-                <div class="lv" id="toastLevel">LEVEL 2</div>
-                <div class="msg" id="toastMsg"></div>
-              </div>
+          <div class="menu-grid">
+            <button class="menu-tile" data-nav="levels" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>Levels</span>
+            </button>
+            <button class="menu-tile" data-nav="challenges" type="button">
+              <span class="tile-badge" id="challengeBadge" hidden></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>
+              <span>Daily</span>
+            </button>
+            <button class="menu-tile" data-nav="skins" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Skins</span>
+            </button>
+            <button class="menu-tile" data-nav="achievements" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>
+              <span>Achievements</span>
+            </button>
+            <button class="menu-tile" data-nav="stats" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10"/><path d="M12 20V4"/><path d="M20 20v-7"/></svg>
+              <span>Statistics</span>
+            </button>
+            <button class="menu-tile" data-nav="friends" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Friends</span>
+            </button>
+          </div>
+        </div>
+      </section>
 
-              <!-- START -->
-              <div class="overlay" id="startOverlay">
-                <h2 style="background:linear-gradient(92deg,var(--cyan),var(--lime),var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;">Ready to<br />rush?</h2>
-                <p class="sub">Tap, click or press <b>Space</b> to flap. Every 5 pipes = 1 level. Survive all 50 and the crown is yours.</p>
-                <button class="big-play floaty" id="playBtn">▶ &nbsp;PLAY</button>
-                <p class="tap-hint">First tap starts the flight — don't faceplant the floor.</p>
-                <p class="tap-hint" id="startNote"></p>
-              </div>
-
-              <!-- PAUSED -->
-              <div class="overlay" id="pauseOverlay" hidden>
-                <h2>Paused</h2>
-                <p class="sub">The pipes are waiting. They're patient. Too patient.</p>
-                <div class="btn-row">
-                  <button class="btn primary" id="resumeBtn">Resume</button>
-                  <button class="btn" id="quitBtn">Quit run</button>
-                </div>
-              </div>
-
-              <!-- GAME OVER -->
-              <div class="overlay" id="overOverlay" hidden>
-                <span class="newbest" id="newBestTag">★ NEW BEST ★</span>
-                <p class="roast" id="roastText">Skill issue.</p>
-                <div class="final-stats">
-                  <div class="stat"><div class="n" id="finalScore">0</div><div class="l">Score</div></div>
-                  <div class="stat"><div class="n" id="finalLevel">1</div><div class="l">Level</div></div>
-                  <div class="stat"><div class="n" id="finalBest">0</div><div class="l">Best</div></div>
-                </div>
-                <div style="width:100%; margin-bottom:16px;">
-                  <div class="progress-track"><div class="progress-fill" id="certProgress"></div></div>
-                  <div class="progress-note" id="certProgressNote"></div>
-                </div>
-                <div class="btn-row">
-                  <button class="btn primary" id="retryBtn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><polyline points="21 3 21 9 15 9"/></svg>
-                    Run it back
-                  </button>
-                  <button class="btn pink" id="reviveBtn" hidden>
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4c.9-1.3 2.3-2.4 4.3-2.4 3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(0.92) translate(1,1)"/></svg>
-                    <span id="reviveLabel">Revive</span>
-                  </button>
-                  <button class="btn gold" id="certBtn" hidden>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>
-                    Get certificate
-                  </button>
-                  <button class="btn" id="shareBtn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
-                    Flex score
-                  </button>
-                </div>
+      <!-- ================= GAMEPLAY HUD ================= -->
+      <section class="screen play-screen" id="view-play" hidden>
+        <div class="play-hud">
+          <div class="hud-left">
+            <div class="level-pill">
+              <span class="lv-label" id="hudLevel">LEVEL 1</span>
+              <div class="pip-row" id="hudPips">
+                <span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
               </div>
             </div>
           </div>
-          <p style="text-align:center; color:var(--muted); font-weight:700; font-size:.85rem; margin:12px 4px 0;">Tip: short, quick taps beat panicked mashing. Rhythm &gt; rage.</p>
+          <div class="hud-right">
+            <button class="icon-btn" id="hudSoundBtn" type="button" aria-label="Toggle sound">
+              <svg id="hudSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+              <svg id="hudSoundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+            </button>
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
         </div>
 
-        <!-- ================= PANELS ================= -->
-        <div class="panels">
-          <!-- Pilot -->
-          <section class="card">
-            <h3>Your pilot <span class="tag">Profile</span></h3>
-            <p class="lede">Your name goes on your certificates. Make it legendary.</p>
-            <label class="field" for="nameInput">Pilot name</label>
-            <input type="text" id="nameInput" maxlength="18" placeholder="e.g. SkyViper" autocomplete="off" />
-            <div style="height:14px"></div>
-            <label class="field">Bird skin</label>
-            <div class="skins" id="skins"></div>
-          </section>
+        <div class="hud-center">
+          <div class="hud-score" id="hudScore">0</div>
+          <div class="hud-best" id="hudBest">Best: 0</div>
+          <div class="hud-streak" id="hudStreak" hidden></div>
+        </div>
 
-          <!-- Invite -->
-          <section class="card">
-            <h3>Invite &amp; earn <span class="tag">Referral</span></h3>
-            <p class="lede">Every pilot gets a code. Whoever enters a friend's code on their device scores <b style="color:var(--lime)">+2 revives</b> and the Violet Storm skin — so swap codes with a friend and you both win.</p>
-            <label class="field">Your invite code</label>
-            <div class="code-display">
-              <span class="code" id="myCode">------</span>
-              <span class="spacer"></span>
-              <button class="small-btn" id="copyCodeBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                Copy
-              </button>
-              <button class="small-btn" id="shareCodeBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-                Invite
-              </button>
-            </div>
-            <div style="height:16px"></div>
-            <label class="field" for="friendCode">Got a friend's code?</label>
-            <div class="redeem-row">
-              <input type="text" id="friendCode" maxlength="6" placeholder="ABC123" autocomplete="off" />
-              <button class="btn pink" id="redeemBtn" style="min-height:48px;">Claim</button>
-            </div>
-            <div class="msg-line" id="redeemMsg" role="status"></div>
-            <div class="reward-note">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-              <span>Revive bank: <b id="reviveBank" style="color:var(--ink)">0 revives</b> — spend one after a crash to keep your run (and your score) alive.</span>
-            </div>
-          </section>
+        <div class="banner-toast" id="levelBanner"></div>
+      </section>
 
-          <!-- Certificates -->
-          <section class="card">
-            <h3>Certificate vault <span class="tag">Flex zone</span></h3>
-            <p class="lede">Hit a milestone level and your certificate unlocks — download it as an image and post it anywhere.</p>
-            <div class="certs" id="certs"></div>
-          </section>
-
-          <!-- Level road -->
-          <section class="card">
-            <h3>The road to 50 <span class="tag">Progress</span></h3>
-            <p class="lede">Every level is 5 pipes. Levels start locked — clear one to unlock the next, then tap any open level to play it. Gold cells are certificate milestones.</p>
-            <div class="road" id="road"></div>
-            <div class="road-legend">
-              <span><i style="background:linear-gradient(140deg, rgba(46,230,255,.5), rgba(139,92,255,.5))"></i> Cleared</span>
-              <span><i style="background:rgba(255,255,255,.07); border:1px solid rgba(255,210,60,.6)"></i> Certificate level</span>
-              <span><i style="background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.14)"></i> Locked</span>
-              <span id="roadNote">Levels cleared: 0 / 50</span>
-            </div>
-          </section>
-
-          <!-- How -->
-          <section class="card">
-            <h3>How it works</h3>
-            <div style="height:10px"></div>
-            <div class="how">
-              <div class="step"><div class="n">01</div><p><b>Tap to flap.</b> One tap, click or Space press per flap. Gravity does the rest — rudely.</p></div>
-              <div class="step"><div class="n">02</div><p><b>5 pipes = 1 level.</b> Levels start locked — clear one to open the next. 50 levels, 250 pipes to the crown.</p></div>
-              <div class="step"><div class="n">03</div><p><b>Flex the proof.</b> Certificates at levels 10, 25 and 50. Download, post, and send friends your invite code.</p></div>
-            </div>
-          </section>
+      <!-- ================= TUTORIAL OVERLAY ================= -->
+      <div class="overlay" id="tutorialOverlay" hidden>
+        <div class="overlay-card">
+          <h2>How to Play</h2>
+          <p class="overlay-sub">Tap anywhere to flap. Clear 5 pipes to complete each level across 50 levels.</p>
+          <div class="split-btns">
+            <button class="btn" id="tutorialSkipBtn" type="button">Skip</button>
+            <button class="btn primary" id="tutorialStartBtn" type="button">Got it</button>
+          </div>
         </div>
       </div>
 
-      <footer>Made for the ones who say "one more try" at 2 AM. <span class="heart">♥</span> No ads. No sign-up. Just vibes and velocity.<br />Progress saves on this device automatically. On Android, open it in Chrome and tap "Add to Home screen" to pin it to your home screen like an app.</footer>
-    </div>
-
-    <!-- Certificate modal -->
-    <div class="modal" id="certModal" hidden>
-      <div class="modal-box">
-        <h3 id="certModalTitle">Your certificate</h3>
-        <img id="certImg" alt="Your Flap Rush achievement certificate" />
-        <div class="btn-row">
-          <a class="btn gold" id="certDownload" download="flap-rush-certificate.png" style="text-decoration:none;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download image
-          </a>
-          <button class="btn" id="certShareBtn">Share text</button>
-          <button class="btn" id="certCloseBtn">Close</button>
+      <!-- ================= PAUSE OVERLAY ================= -->
+      <div class="overlay" id="pauseOverlay" hidden>
+        <div class="overlay-card">
+          <h2>Paused</h2>
+          <p class="overlay-sub" id="pauseInfo">Level 1</p>
+          <div class="stack-btns">
+            <button class="btn primary" id="resumeBtn" type="button">Resume</button>
+            <button class="btn" id="pauseRestartBtn" type="button">Restart</button>
+            <button class="btn" id="pauseHomeBtn" type="button">Home</button>
+          </div>
         </div>
       </div>
+
+      <!-- ================= GAME OVER OVERLAY ================= -->
+      <div class="overlay" id="overOverlay" hidden>
+        <div class="overlay-card">
+          <span class="record-badge" id="newBestTag" hidden>PERSONAL BEST!</span>
+          <h2 id="overTitle">Run Complete</h2>
+          <p class="overlay-sub" id="overCompare">Best: 0</p>
+          <div class="stat-row">
+            <div class="stat-box"><div class="val" id="finalScore">0</div><div class="lbl">Score</div></div>
+            <div class="stat-box"><div class="val" id="finalBest">0</div><div class="lbl">Best</div></div>
+            <div class="stat-box"><div class="val" id="finalLevel">1</div><div class="lbl">Level</div></div>
+          </div>
+          <p class="panel-note" id="overRewardNote" style="margin-bottom:12px;"></p>
+          <div class="stack-btns">
+            <button class="btn primary" id="retryBtn" type="button">Try again</button>
+            <button class="btn pink" id="reviveBtn" type="button" hidden>Revive</button>
+            <button class="btn gold" id="overCertBtn" type="button" hidden>View certificate</button>
+            <div class="split-btns">
+              <button class="btn" id="shareScoreBtn" type="button">Share score</button>
+              <button class="btn" id="overHomeBtn" type="button">Home</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LEVELS SCREEN ================= -->
+      <section class="screen sub-screen" id="view-levels" hidden>
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2 class="sub-title">Levels</h2>
+          <span class="pill-badge" id="levelsClearedPill">0 / 50</span>
+        </div>
+        <div class="sub-body">
+          <div class="panel">
+            <h3>Difficulty</h3>
+            <p class="panel-note" id="diffDesc">Balanced arcade curve</p>
+            <div class="seg-row" id="diffSelector">
+              <button class="seg-btn" data-diff="easy" type="button">Easy</button>
+              <button class="seg-btn active" data-diff="normal" type="button">Normal</button>
+              <button class="seg-btn" data-diff="rush" type="button">Rush</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>50-Level Campaign</h3>
+            <p class="panel-note">5 pipes per level. Gold markers award certificates.</p>
+            <div class="levels-grid" id="levelsGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= DAILY & WEEKLY CHALLENGES ================= -->
+      <section class="screen sub-screen" id="view-challenges" hidden>
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2 class="sub-title">Challenges</h2>
+          <span class="pill-badge"><span class="coin-dot"></span><span class="coin-count">0</span></span>
+        </div>
+        <div class="sub-body">
+          <div class="panel">
+            <h3>Daily Objectives</h3>
+            <p class="panel-note" id="dailyDateNote">Generated locally on this device.</p>
+            <div class="item-list" id="dailyList"></div>
+          </div>
+          <div class="panel">
+            <h3>Weekly Objectives</h3>
+            <p class="panel-note" id="weeklyDateNote">Local weekly rotation.</p>
+            <div class="item-list" id="weeklyList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SKINS & ENVIRONMENTS ================= -->
+      <section class="screen sub-screen" id="view-skins" hidden>
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2 class="sub-title">Workshop</h2>
+          <span class="pill-badge"><span class="coin-dot"></span><span class="coin-count">0</span></span>
+        </div>
+        <div class="sub-body">
+          <div class="seg-row two" id="workshopTabs">
+            <button class="seg-btn active" data-tab="skins" type="button">Skins</button>
+            <button class="seg-btn" data-tab="envs" type="button">Environments</button>
+          </div>
+          <div class="panel" id="skinsTabPanel">
+            <h3>Character Skins</h3>
+            <p class="panel-note">Unlock with coins, invites, or secret challenges.</p>
+            <div class="skins-grid" id="skinsGrid"></div>
+          </div>
+          <div class="panel" id="envsTabPanel" hidden>
+            <h3>Environments</h3>
+            <p class="panel-note">Visual themes tuned for obstacle clarity.</p>
+            <div class="skins-grid" id="envsGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ACHIEVEMENTS & CERTIFICATES ================= -->
+      <section class="screen sub-screen" id="view-achievements" hidden>
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2 class="sub-title">Achievements</h2>
+          <span class="pill-badge"><span class="coin-dot"></span><span class="coin-count">0</span></span>
+        </div>
+        <div class="sub-body">
+          <div class="panel">
+            <h3>Certificates</h3>
+            <p class="panel-note">Local milestone certificates earned at Levels 10, 25, and 50.</p>
+            <div class="item-list" id="certsList"></div>
+          </div>
+          <div class="panel">
+            <h3>Badges &amp; Secret Rewards</h3>
+            <p class="panel-note">Hidden challenges show clues until unlocked.</p>
+            <div class="item-list" id="achList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STATISTICS ================= -->
+      <section class="screen sub-screen" id="view-stats" hidden>
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2 class="sub-title">Statistics</h2>
+        </div>
+        <div class="sub-body">
+          <div class="panel">
+            <h3>Career Records</h3>
+            <div class="stats-grid" id="statsGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FRIENDS & INVITE ================= -->
+      <section class="screen sub-screen" id="view-friends" hidden>
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2 class="sub-title">Friends</h2>
+        </div>
+        <div class="sub-body">
+          <div class="panel">
+            <h3>Your Invite Code</h3>
+            <p class="panel-note">Share your local 6-character code. Entering a friend's code unlocks +2 revives, +25 coins, and the Violet Storm skin.</p>
+            <div class="code-box">
+              <span class="code-text" id="myCodeText">------</span>
+              <div style="display:flex;gap:6px;">
+                <button class="mini-btn" id="copyCodeBtn" type="button">Copy</button>
+                <button class="mini-btn claim" id="shareCodeBtn" type="button">Share</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Redeem Friend Code</h3>
+            <p class="panel-note">Offline checksummed code exchange. No account required.</p>
+            <div style="display:flex;gap:8px;">
+              <input class="text-input" id="friendCodeInput" maxlength="6" placeholder="ABC123" autocomplete="off" style="text-transform:uppercase;letter-spacing:0.22em;text-align:center;" />
+              <button class="btn pink" id="redeemCodeBtn" type="button">Claim</button>
+            </div>
+            <p class="panel-note" id="redeemMsg" style="margin-top:10px;margin-bottom:0;"></p>
+          </div>
+          <div class="panel">
+            <h3>Revive Bank</h3>
+            <p class="panel-note" style="margin-bottom:0;">Available revives: <b id="reviveCountText" style="color:var(--ink)">0</b></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="screen sub-screen" id="view-settings" hidden>
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2 class="sub-title">Settings</h2>
+        </div>
+        <div class="sub-body">
+          <div class="panel">
+            <h3>Pilot Profile</h3>
+            <p class="panel-note">Shown on earned achievement certificates.</p>
+            <input class="text-input" id="pilotNameInput" maxlength="18" placeholder="Enter pilot name" autocomplete="off" />
+          </div>
+          <div class="panel">
+            <h3>Audio &amp; Haptics</h3>
+            <div class="setting-row">
+              <label for="setSoundBtn">Sound Effects</label>
+              <button class="toggle" id="setSoundBtn" role="switch" aria-checked="true" type="button"></button>
+            </div>
+            <div class="setting-row">
+              <label for="setSfxVol">SFX Volume</label>
+              <input type="range" id="setSfxVol" min="0" max="100" value="85" />
+            </div>
+            <div class="setting-row">
+              <label for="setMusicBtn">Music</label>
+              <button class="toggle" id="setMusicBtn" role="switch" aria-checked="false" type="button"></button>
+            </div>
+            <div class="setting-row">
+              <label for="setMusicVol">Music Volume</label>
+              <input type="range" id="setMusicVol" min="0" max="100" value="45" />
+            </div>
+            <div class="setting-row">
+              <label for="setHapticsBtn">Haptic Feedback</label>
+              <button class="toggle" id="setHapticsBtn" role="switch" aria-checked="true" type="button"></button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Accessibility</h3>
+            <div class="setting-row">
+              <label for="setMotionBtn">Reduced Motion</label>
+              <button class="toggle" id="setMotionBtn" role="switch" aria-checked="false" type="button"></button>
+            </div>
+            <div class="setting-row">
+              <label for="setContrastBtn">High Contrast</label>
+              <button class="toggle" id="setContrastBtn" role="switch" aria-checked="false" type="button"></button>
+            </div>
+            <div class="setting-row">
+              <label>First-Time Tutorial</label>
+              <button class="mini-btn" id="replayTutBtn" type="button">Replay</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Support Developer</h3>
+            <p class="panel-note">Flap Rush is free with zero ads. Optional coffee support via UPI.</p>
+            <button class="btn gold" id="settingsSupportBtn" type="button" style="width:100%;">☕ Buy Me a Coffee (UPI QR)</button>
+          </div>
+          <div class="panel">
+            <h3>Data &amp; Privacy</h3>
+            <p class="panel-note">100% offline. No network permissions, tracking, or ads. All saves stay on this device.</p>
+            <button class="btn danger" id="resetDataBtn" type="button" style="width:100%;">Reset Local Progress</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SUPPORT / BUY ME A COFFEE ================= -->
+      <section class="screen sub-screen" id="view-support" hidden>
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2 class="sub-title">Buy Me a Coffee</h2>
+        </div>
+        <div class="sub-body">
+          <div class="panel">
+            <h3>Voluntary Support</h3>
+            <p class="panel-note">100% optional. Flap Rush stays ad-free and offline regardless. Pick a UPI ID and any amount you are comfortable with.</p>
+            <div class="seg-row two" id="upiIdSelector">
+              <button class="seg-btn active" data-upi="9182861548@ibl" type="button">9182861548@ibl</button>
+              <button class="seg-btn" data-upi="9182861548-2@ybl" type="button">9182861548-2@ybl</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Choose Amount (INR)</h3>
+            <div class="amt-row" id="upiAmtPresets">
+              <button class="seg-btn active" data-amt="0" type="button">Any</button>
+              <button class="seg-btn" data-amt="10" type="button">₹10</button>
+              <button class="seg-btn" data-amt="29" type="button">₹29</button>
+              <button class="seg-btn" data-amt="49" type="button">₹49</button>
+              <button class="seg-btn" data-amt="99" type="button">₹99</button>
+            </div>
+            <div style="margin-top:10px;">
+              <input class="text-input" id="upiCustomAmt" type="number" min="1" max="100000" step="1" placeholder="Custom amount in ₹ (optional)" />
+            </div>
+          </div>
+
+          <div class="panel qr-panel">
+            <h3>Offline UPI QR Code</h3>
+            <p class="panel-note" id="upiActiveMeta">UPI ID: 9182861548@ibl · Amount: Any</p>
+            <div class="qr-frame">
+              <canvas id="upiQrCanvas" aria-label="UPI payment QR code"></canvas>
+            </div>
+            <div class="stack-btns" style="margin-top:12px;">
+              <button class="btn primary" id="upiOpenBtn" type="button">Open UPI App</button>
+              <div class="split-btns">
+                <button class="btn" id="upiCopyBtn" type="button">Copy UPI ID</button>
+                <button class="btn gold" id="upiShareQrBtn" type="button">Share QR</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CERTIFICATE MODAL ================= -->
+      <div class="modal" id="certModal" hidden>
+        <div class="modal-box">
+          <h3 id="certModalTitle" style="margin:0;">Certificate</h3>
+          <img id="certPreviewImg" alt="Flap Rush certificate preview" />
+          <div class="split-btns">
+            <button class="btn gold" id="certShareImgBtn" type="button">Save / Share</button>
+            <button class="btn" id="certCloseBtn" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status"></div>
     </div>
 
-    <div class="toast" id="toast" role="status"></div>
-
-    <script>
-    (function(){
-      "use strict";
-      var $ = function(id){ return document.getElementById(id); };
-
-      /* ================= DATA ================= */
-      var LEVEL_MSGS = [
-        "Warm-up era. Let's gooo.",
-        "Okay, hands are awake.",
-        "Gravity? Never met her.",
-        "You're cooking now.",
-        "Certified tapper energy.",
-        "The pipes are getting nervous.",
-        "Smooth. Suspiciously smooth.",
-        "Main-character flight path.",
-        "One level from double digits.",
-        "BRONZE UNLOCKED — Certified Flapper!",
-        "Double digits, zero fear.",
-        "Your thumb has a fan club now.",
-        "Unlucky number for the pipes.",
-        "Speed-run mindset activated.",
-        "A quarter of the way to legend.",
-        "Reflexes on a different plan.",
-        "The sky is your group chat.",
-        "Pipes fear your schedule.",
-        "Almost silver. Keep pushing.",
-        "Elite bracket energy.",
-        "You fly like you mean it.",
-        "No thoughts. Just flap.",
-        "Highlight-reel material.",
-        "One level away from silver.",
-        "SILVER UNLOCKED — Flap Pro!",
-        "The Pro era has officially started.",
-        "The leaderboard is shaking.",
-        "Focus level: exam hall silence.",
-        "Gravity just filed a complaint.",
-        "THIRTY. This is not normal.",
-        "Pipes are just suggestions now.",
-        "You make this look edited.",
-        "Clip it. Post it. Flex it.",
-        "Thumb cardio champion.",
-        "Past pro, still full send.",
-        "The sky called. It said wow.",
-        "Zero misses, all vibes.",
-        "Your bird has plot armour.",
-        "Knocking on gold's door.",
-        "FORTY. Touch grass later.",
-        "Actual legends are watching.",
-        "The answer to everything: flap.",
-        "Unreal hand-eye sync.",
-        "The pipes unionised against you.",
-        "Five levels from the crown.",
-        "Golden hour. Literally.",
-        "The crown is loading…",
-        "So close you can hear it.",
-        "One. More. Level.",
-        "FLAP LEGEND. You did the impossible."
-      ];
-      var ROASTS = {
-        zero: ["Did you even tap? 😭","Bro lost to gravity in 0.2 seconds.","Instant replay: there is none. It ended too fast.","The bird has retired, effective immediately."],
-        low: ["Skill issue. Respectfully.","My grandma flies better, and she rides a scooter.","The pipe said: not today.","You flew like a dropped phone."],
-        mid: ["That was actually decent… then it wasn't.","The gap was RIGHT THERE.","Certified almost.","Your bird believed in you. The pipe didn't."],
-        high: ["Top 1% was RIGHT THERE 😭","That run deserved a montage.","So close, even the pipes felt bad.","Almost famous. Almost."],
-        pro: ["Even legends clip a pipe sometimes.","That was a movie until the ending.","The crown saw you. Run it back.","Elite crash. Five stars."],
-        legend: ["LEGENDS DON'T DIE, THEY RESPAWN.","Everyone will hear about this run.","That crash broke the timeline.","Go outside? No. Run it back."]
-      };
-      var TIERS = [
-        { level:10, key:"bronze", name:"Certified Flapper", cls:"bronze", main:"#ff9a5c", dark:"#7a3c10", skin:"ember" },
-        { level:25, key:"silver", name:"Flap Pro", cls:"silver", main:"#dfe8ff", dark:"#3c4a75", skin:"chrome" },
-        { level:50, key:"gold", name:"FLAP LEGEND", cls:"gold", main:"#ffd23c", dark:"#7a5200", skin:"royal" }
-      ];
-      var SKINS = [
-        { id:"nova", name:"Nova", body:"#2ee6ff", wing:"#8b5cff", how:"Starter skin" },
-        { id:"violet", name:"Violet Storm", body:"#b26bff", wing:"#ff3ea5", how:"Invite reward" },
-        { id:"ember", name:"Ember", body:"#ff9a5c", wing:"#ffd23c", how:"Level 10 cert" },
-        { id:"chrome", name:"Chrome", body:"#dfe8ff", wing:"#2ee6ff", how:"Level 25 cert" },
-        { id:"royal", name:"Royal Gold", body:"#ffd23c", wing:"#ff3ea5", how:"Level 50 cert" }
-      ];
-
-      /* ================= INVITE CODES (checksummed) ================= */
-      var CODE_SET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-      function codeCheckChar(payload){
-        var sum = 7;
-        for (var i = 0; i < payload.length; i++){
-          var idx = CODE_SET.indexOf(payload[i]);
-          if (idx < 0) idx = 0;
-          sum += idx * (i + 3);
-        }
-        return CODE_SET[sum % CODE_SET.length];
-      }
-      function validCode(code){
-        if (!code || code.length !== 6) return false;
-        for (var i = 0; i < 6; i++){ if (CODE_SET.indexOf(code[i]) < 0) return false; }
-        return codeCheckChar(code.slice(0, 5)) === code[5];
-      }
-      function genCode(){
-        var letters = "ABCDEFGHJKMNPQRSTUVWXYZ";
-        var digits = "23456789";
-        var all = letters + digits;
-        var chars = [];
-        chars.push(letters[Math.floor(Math.random()*letters.length)]);
-        chars.push(digits[Math.floor(Math.random()*digits.length)]);
-        chars.push(all[Math.floor(Math.random()*all.length)]);
-        chars.push(all[Math.floor(Math.random()*all.length)]);
-        chars.push(all[Math.floor(Math.random()*all.length)]);
-        for (var i = chars.length - 1; i > 0; i--){
-          var j = Math.floor(Math.random()*(i+1));
-          var t = chars[i]; chars[i] = chars[j]; chars[j] = t;
-        }
-        var payload = chars.join("");
-        return payload + codeCheckChar(payload);
-      }
-
-      /* ================= STATE (saved on this device) ================= */
-      var SAVE_KEY = "flap-rush-save-v2";
-      function loadSave(){
-        try {
-          var raw = window.localStorage.getItem(SAVE_KEY);
-          if (!raw) return null;
-          var data = JSON.parse(raw);
-          return (data && typeof data === "object") ? data : null;
-        } catch(e){ return null; }
-      }
-      function saveGame(){
-        try {
-          var data = {
-            name: state.name, myCode: state.myCode, skin: state.skin,
-            unlockedSkins: state.unlockedSkins, revives: state.revives,
-            redeemed: state.redeemed, best: state.best, maxLevel: state.maxLevel,
-            bestLevel: state.bestLevel, maxCleared: state.maxCleared, sound: state.sound
-          };
-          Object.keys(state).forEach(function(k){ if (k.indexOf("tierSeen_") === 0) data[k] = state[k]; });
-          window.localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-        } catch(e){}
-      }
-      var state = {
-        name: "",
-        myCode: "",
-        skin: "nova",
-        unlockedSkins: { nova:true },
-        revives: 0,
-        redeemed: {},
-        best: 0,
-        maxLevel: 1,
-        bestLevel: 1,
-        maxCleared: 0,
-        sound: true,
-        lastTier: null
-      };
-      (function restoreSave(){
-        var s = loadSave();
-        if (s){
-          if (typeof s.name === "string") state.name = s.name;
-          if (typeof s.myCode === "string") state.myCode = s.myCode;
-          if (typeof s.skin === "string") state.skin = s.skin;
-          if (s.unlockedSkins && typeof s.unlockedSkins === "object") state.unlockedSkins = s.unlockedSkins;
-          if (typeof s.revives === "number") state.revives = s.revives;
-          if (s.redeemed && typeof s.redeemed === "object") state.redeemed = s.redeemed;
-          if (typeof s.best === "number") state.best = s.best;
-          if (typeof s.maxLevel === "number") state.maxLevel = Math.max(1, s.maxLevel);
-          if (typeof s.bestLevel === "number") state.bestLevel = s.bestLevel;
-          if (typeof s.maxCleared === "number") state.maxCleared = Math.min(50, Math.max(0, s.maxCleared));
-          if (typeof s.sound === "boolean") state.sound = s.sound;
-          Object.keys(s).forEach(function(k){ if (k.indexOf("tierSeen_") === 0) state[k] = s[k]; });
-        }
-        if (!validCode(state.myCode)) state.myCode = genCode();
-        if (!state.unlockedSkins) state.unlockedSkins = { nova:true };
-        state.unlockedSkins.nova = true;
-        var skinOk = false;
-        SKINS.forEach(function(sk){ if (sk.id === state.skin) skinOk = true; });
-        if (!skinOk) state.skin = "nova";
-      })();
-
-      /* ================= AUDIO ================= */
-      var actx = null;
-      function audio(){
-        if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ actx = null; } }
-        if (actx && actx.state === "suspended") actx.resume();
-        return actx;
-      }
-      function beep(freq, dur, type, vol, slideTo){
-        if (!state.sound) return;
-        var a = audio(); if (!a) return;
-        var o = a.createOscillator(), g = a.createGain();
-        o.type = type || "square";
-        o.frequency.setValueAtTime(freq, a.currentTime);
-        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, a.currentTime + dur);
-        g.gain.setValueAtTime(vol || 0.05, a.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
-        o.connect(g); g.connect(a.destination);
-        o.start(); o.stop(a.currentTime + dur);
-      }
-      var sfx = {
-        flap: function(){ beep(520, 0.09, "square", 0.035, 880); },
-        score: function(){ beep(990, 0.08, "sine", 0.06); setTimeout(function(){ beep(1320, 0.1, "sine", 0.05); }, 55); },
-        hit: function(){ beep(220, 0.3, "sawtooth", 0.07, 55); },
-        level: function(){ [660, 880, 1100].forEach(function(f, i){ setTimeout(function(){ beep(f, 0.11, "triangle", 0.06); }, i*70); }); },
-        fanfare: function(){ [523, 659, 784, 1046, 1318].forEach(function(f, i){ setTimeout(function(){ beep(f, 0.16, "triangle", 0.07); }, i*95); }); }
-      };
-
-      /* ================= TOAST ================= */
-      var toastTimer = null;
-      function toast(msg){
-        var t = $("toast"); t.textContent = msg; t.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
-      }
-      function copyText(text, okMsg){
-        function done(){ toast(okMsg); }
-        function fallback(){
-          var ta = document.createElement("textarea");
-          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-          document.body.appendChild(ta); ta.select();
-          try { document.execCommand("copy"); done(); }
-          catch(e){ toast("Copy this: " + text); }
-          document.body.removeChild(ta);
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(text).then(done, fallback);
-        } else fallback();
-      }
-      function shareText(text){
-        if (navigator.share){
-          navigator.share({ text: text }).catch(function(){ copyText(text, "Copied — paste it anywhere"); });
-        } else copyText(text, "Copied — paste it anywhere");
-      }
-
-      /* ================= PANELS ================= */
-      $("myCode").textContent = state.myCode;
-
-      $("nameInput").addEventListener("input", function(){
-        state.name = this.value.trim();
-        saveGame();
-      });
-      $("copyCodeBtn").addEventListener("click", function(){
-        copyText(state.myCode, "Invite code " + state.myCode + " copied");
-      });
-      $("shareCodeBtn").addEventListener("click", function(){
-        shareText("Play Flap Rush with me — 50 levels, zero ads. Enter my invite code " + state.myCode + " in the game to grab +2 revives and the Violet Storm skin — then send me your code so I can claim mine.");
-      });
-      $("redeemBtn").addEventListener("click", redeem);
-      $("friendCode").addEventListener("keydown", function(e){ if (e.key === "Enter") redeem(); });
-      function redeem(){
-        var input = $("friendCode").value.trim().toUpperCase();
-        var msg = $("redeemMsg");
-        function say(txt, ok){ msg.textContent = txt; msg.className = "msg-line " + (ok ? "ok" : "err"); }
-        if (!/^[A-Z0-9]{6}$/.test(input)) { say("That code needs exactly 6 letters/numbers.", false); return; }
-        if (!validCode(input)) { say("That code doesn't check out. Codes are issued by the game itself — grab a real one from a friend.", false); return; }
-        if (input === state.myCode) { say("That's your own code — send it to a friend instead.", false); return; }
-        if (state.redeemed[input]) { say("You already claimed that code. One reward per code.", false); return; }
-        state.redeemed[input] = true;
-        state.revives += 2;
-        state.unlockedSkins.violet = true;
-        $("friendCode").value = "";
-        say("Reward claimed: +2 revives and the Violet Storm skin is yours.", true);
-        renderSkins(); renderRevives(); saveGame();
-        toast("+2 revives · Violet Storm unlocked");
-        sfx.level();
-      }
-      function renderRevives(){
-        $("reviveBank").textContent = state.revives + (state.revives === 1 ? " revive" : " revives");
-      }
-
-      function skinUnlocked(id){
-        if (id === "violet") return !!state.unlockedSkins.violet;
-        if (id === "ember") return state.maxLevel >= 10;
-        if (id === "chrome") return state.maxLevel >= 25;
-        if (id === "royal") return state.maxLevel >= 50;
-        return true;
-      }
-      function renderSkins(){
-        var box = $("skins"); box.innerHTML = "";
-        SKINS.forEach(function(s){
-          var un = skinUnlocked(s.id);
-          var b = document.createElement("button");
-          b.className = "skin" + (un ? "" : " locked") + (state.skin === s.id ? " active" : "");
-          b.type = "button";
-          b.innerHTML = '<span class="orb" style="background:radial-gradient(circle at 32% 30%, #ffffffcc, ' + s.body + ' 45%, ' + s.body + '); box-shadow:0 0 16px ' + s.body + '88;"><span style="position:absolute; right:-7px; top:13px; border:6px solid transparent; border-left:9px solid ' + s.wing + ';"></span></span>' +
-            '<span class="nm">' + s.name + '</span><span class="st">' + (un ? (state.skin === s.id ? "Equipped" : "Tap to equip") : s.how) + '</span>';
-          if (un){
-            b.addEventListener("click", function(){
-              state.skin = s.id; renderSkins(); saveGame(); toast(s.name + " equipped");
-            });
-          } else {
-            b.addEventListener("click", function(){ toast("Locked — " + s.how.toLowerCase() + " to unlock"); });
-          }
-          box.appendChild(b);
-        });
-      }
-
-      var medalSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>';
-      function tierUnlocked(t){ return state.maxLevel >= t.level; }
-      function renderCerts(){
-        var box = $("certs"); box.innerHTML = "";
-        TIERS.forEach(function(t){
-          var un = tierUnlocked(t);
-          var div = document.createElement("div");
-          div.className = "cert " + t.cls + (un ? "" : " locked");
-          div.innerHTML = '<div class="medal">' + medalSVG + '</div>' +
-            '<div class="info"><div class="t">' + t.name + '</div>' +
-            '<div class="d">' + (un ? 'Unlocked at <b>Level ' + t.level + '</b> — ready to flex.' : 'Reach <b>Level ' + t.level + '</b> (' + (t.level*5) + ' points) to unlock.') + '</div></div>';
-          var btn = document.createElement("button");
-          btn.className = "small-btn"; btn.type = "button";
-          btn.textContent = un ? "View" : "Locked";
-          if (un) btn.addEventListener("click", function(){ openCert(t); });
-          else btn.addEventListener("click", function(){ toast("Reach level " + t.level + " to unlock this certificate"); });
-          div.appendChild(btn);
-          box.appendChild(div);
-        });
-      }
-
-      var LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-      function highestStart(){ return Math.min(50, state.maxCleared + 1); }
-      function renderRoad(){
-        var road = $("road"); road.innerHTML = "";
-        for (var i = 1; i <= 50; i++){
-          (function(lv){
-            var cleared = lv <= state.maxCleared;
-            var unlocked = lv <= state.maxCleared + 1;
-            var isMile = (lv === 10 || lv === 25 || lv === 50);
-            var c = document.createElement("button");
-            c.type = "button";
-            c.className = "cell" + (cleared ? " done" : "") + (isMile ? " mile" : "") + (!unlocked ? " locked" : "") + (unlocked && !cleared ? " next" : "");
-            c.setAttribute("aria-label", unlocked ? ("Play level " + lv) : ("Level " + lv + " — locked"));
-            if (unlocked) c.textContent = lv;
-            else c.innerHTML = LOCK_SVG;
-            c.addEventListener("click", function(){
-              if (!unlocked){ toast("Locked — clear Level " + (lv - 1) + " to open Level " + lv + "."); return; }
-              if (MODE === "playing" || MODE === "paused"){ toast("Finish this run first — then pick your level."); return; }
-              startRun(lv);
-              stage.scrollIntoView({ behavior: "smooth", block: "center" });
-            });
-            road.appendChild(c);
-          })(i);
-        }
-        $("roadNote").textContent = "Levels cleared: " + state.maxCleared + " / 50";
-        var sn = $("startNote");
-        if (sn){
-          sn.textContent = state.maxCleared >= 50
-            ? "All 50 levels cleared — LEGEND MODE is yours. PLAY runs it at full speed."
-            : "PLAY starts at Level " + highestStart() + " — clear it to unlock Level " + (highestStart() + 1) + ". Tap any open level on the road to replay it.";
-        }
-      }
-
-      /* ================= CERTIFICATE ================= */
-      function roundRect(ctx, x, y, w, h, r){
-        ctx.beginPath();
-        ctx.moveTo(x+r, y);
-        ctx.arcTo(x+w, y, x+w, y+h, r);
-        ctx.arcTo(x+w, y+h, x, y+h, r);
-        ctx.arcTo(x, y+h, x, y, r);
-        ctx.arcTo(x, y, x+w, y, r);
-        ctx.closePath();
-      }
-      function makeCert(tier){
-        var W = 1200, H = 850;
-        var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-        var c = cv.getContext("2d");
-        var bg = c.createLinearGradient(0, 0, W, H);
-        bg.addColorStop(0, "#0b0620"); bg.addColorStop(0.55, "#160a38"); bg.addColorStop(1, "#070313");
-        c.fillStyle = bg; c.fillRect(0, 0, W, H);
-        // stars
-        c.fillStyle = "rgba(255,255,255,0.5)";
-        var seed = 42;
-        function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
-        for (var i = 0; i < 130; i++){
-          c.globalAlpha = 0.15 + rnd() * 0.5;
-          c.beginPath(); c.arc(rnd()*W, rnd()*H, rnd()*1.8 + 0.4, 0, Math.PI*2); c.fill();
-        }
-        c.globalAlpha = 1;
-        // glow blobs
-        var g1 = c.createRadialGradient(150, 120, 10, 150, 120, 420);
-        g1.addColorStop(0, "rgba(46,230,255,0.28)"); g1.addColorStop(1, "rgba(46,230,255,0)");
-        c.fillStyle = g1; c.fillRect(0, 0, W, H);
-        var g2 = c.createRadialGradient(1060, 740, 10, 1060, 740, 460);
-        g2.addColorStop(0, "rgba(255,62,165,0.26)"); g2.addColorStop(1, "rgba(255,62,165,0)");
-        c.fillStyle = g2; c.fillRect(0, 0, W, H);
-        // double border
-        c.strokeStyle = tier.main; c.lineWidth = 5;
-        roundRect(c, 34, 34, W-68, H-68, 30); c.stroke();
-        c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = 1.5;
-        roundRect(c, 52, 52, W-104, H-104, 22); c.stroke();
-        // header
-        c.textAlign = "center";
-        c.fillStyle = "#2ee6ff";
-        c.font = "700 30px system-ui, sans-serif";
-        c.fillText("F L A P   R U S H", W/2, 128);
-        c.fillStyle = "rgba(255,255,255,0.65)";
-        c.font = "600 19px system-ui, sans-serif";
-        c.fillText("CERTIFICATE OF ACHIEVEMENT", W/2, 164);
-        // medal
-        var mg = c.createRadialGradient(W/2 - 18, 218, 6, W/2, 246, 62);
-        mg.addColorStop(0, "#ffffff"); mg.addColorStop(0.35, tier.main); mg.addColorStop(1, tier.dark);
-        c.fillStyle = mg;
-        c.beginPath(); c.arc(W/2, 246, 54, 0, Math.PI*2); c.fill();
-        c.fillStyle = tier.dark;
-        c.font = "900 44px system-ui, sans-serif";
-        c.fillText("★", W/2, 262);
-        // title
-        c.fillStyle = tier.main;
-        c.font = "900 74px system-ui, sans-serif";
-        var title = tier.name.toUpperCase();
-        if (c.measureText(title).width > W - 180){ c.font = "900 58px system-ui, sans-serif"; }
-        c.fillText(title, W/2, 392);
-        // awarded to
-        c.fillStyle = "rgba(255,255,255,0.7)";
-        c.font = "600 22px system-ui, sans-serif";
-        c.fillText("This certificate is proudly awarded to", W/2, 448);
-        var pilot = state.name || "Anonymous Pilot";
-        c.fillStyle = "#ffffff";
-        c.font = "900 56px system-ui, sans-serif";
-        if (c.measureText(pilot).width > W - 200){ c.font = "900 40px system-ui, sans-serif"; }
-        c.fillText(pilot, W/2, 516);
-        c.strokeStyle = tier.main; c.lineWidth = 2;
-        c.beginPath(); c.moveTo(W/2 - 240, 542); c.lineTo(W/2 + 240, 542); c.stroke();
-        // details
-        c.fillStyle = "rgba(255,255,255,0.85)";
-        c.font = "700 24px system-ui, sans-serif";
-        c.fillText("Reached Level " + tier.level + "  ·  Best score " + Math.max(state.best, tier.level*5) + "  ·  50-level neon challenge", W/2, 596);
-        var d = new Date();
-        var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-        var dateStr = d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
-        c.fillStyle = "rgba(255,255,255,0.55)";
-        c.font = "600 20px system-ui, sans-serif";
-        c.fillText(dateStr + "   ·   Invite code " + state.myCode + "   ·   No ads were watched in the making of this legend", W/2, 640);
-        // seal text
-        c.fillStyle = tier.main;
-        c.font = "700 20px system-ui, sans-serif";
-        c.fillText(tier.level === 50 ? "👑 THE CROWN IS YOURS 👑" : "Verified by pure skill, zero mercy from the pipes.", W/2, 726);
-        return cv;
-      }
-      var currentTier = null;
-      function openCert(tier){
-        currentTier = tier;
-        var cv = makeCert(tier);
-        var url = cv.toDataURL("image/png");
-        $("certImg").src = url;
-        var dl = $("certDownload");
-        dl.href = url;
-        dl.setAttribute("download", "flap-rush-" + tier.key + "-certificate.png");
-        $("certModalTitle").textContent = tier.name + " — Level " + tier.level;
-        $("certModal").hidden = false;
-      }
-      $("certCloseBtn").addEventListener("click", function(){ $("certModal").hidden = true; });
-      $("certModal").addEventListener("click", function(e){ if (e.target === this) this.hidden = true; });
-      $("certShareBtn").addEventListener("click", function(){
-        if (!currentTier) return;
-        shareText("I just earned the " + currentTier.name + " certificate in Flap Rush — Level " + currentTier.level + ", best score " + state.best + "! Enter my invite code " + state.myCode + " in the game to grab +2 revives.");
-      });
-
-      /* ================= GAME ================= */
-      var stage = $("stage"), canvas = $("game"), ctx = canvas.getContext("2d");
-      var W = 0, H = 0, DPR = 1;
-      function resize(){
-        var r = stage.getBoundingClientRect();
-        DPR = Math.min(window.devicePixelRatio || 1, 2);
-        W = r.width; H = r.height;
-        canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      }
-      window.addEventListener("resize", resize);
-
-      var MODE = "menu"; // menu | playing | paused | over
-      var bird, pipes, particles, score, frame, shake, flash, ghostTimer, runTierShown;
-      var bgStars = [], cityFar = [], cityNear = [], scrollX = 0;
-
-      function levelOf(s){ return Math.min(50, Math.floor(s / 5) + 1); }
-      function speedFor(lv){ return 2.55 + (lv - 1) * 0.062; }
-      function gapFor(lv){ return Math.max(116, 172 - (lv - 1) * 1.15); }
-
-      function resetRun(){
-        bird = { x: W * 0.3, y: H * 0.46, vy: 0, r: 17, rot: 0, wing: 0 };
-        pipes = []; particles = [];
-        score = 0; frame = 0; shake = 0; flash = 0; ghostTimer = 0; runTierShown = {};
-        spawnTimer = 0;
-      }
-      var spawnTimer = 0;
-
-      function refreshOverlayClass(){
-        var any = !$("startOverlay").hidden || !$("overOverlay").hidden || !$("pauseOverlay").hidden;
-        stage.classList.toggle("ui-overlay", any);
-      }
-      var runStart = 1;
-      function startRun(fromLevel){
-        var lv0 = Math.min(50, Math.max(1, fromLevel || highestStart()));
-        runStart = lv0;
-        resize();
-        resetRun();
-        score = (lv0 - 1) * 5;
-        MODE = "playing";
-        $("startOverlay").hidden = true;
-        $("overOverlay").hidden = true;
-        $("pauseOverlay").hidden = true;
-        refreshOverlayClass();
-        updateHUD();
-        flap();
-      }
-      function flap(){
-        if (MODE !== "playing") return;
-        bird.vy = -8.4;
-        bird.wing = 1;
-        sfx.flap();
-        for (var i = 0; i < 4; i++) spawnParticle(bird.x - 14, bird.y + 10, "rgba(255,255,255,0.5)", 1.4);
-      }
-      function spawnParticle(x, y, color, size){
-        particles.push({ x:x, y:y, vx:(Math.random()-0.5)*2.4, vy:(Math.random()-0.5)*2.4 + 0.6, life:1, decay:0.02 + Math.random()*0.03, color:color, size:size || 2.4 });
-      }
-      function burst(x, y, color, n){
-        for (var i = 0; i < n; i++){
-          var p = { x:x, y:y, vx:(Math.random()-0.5)*7, vy:(Math.random()-0.5)*7, life:1, decay:0.015 + Math.random()*0.025, color:color, size:2 + Math.random()*3.4 };
-          particles.push(p);
-        }
-      }
-
-      function updateHUD(){
-        $("hudScore").textContent = score;
-        $("hudLevel").textContent = score >= 250 ? "LEGEND MODE" : "LEVEL " + levelOf(score);
-        $("hudBest").textContent = "Best " + Math.max(state.best, score);
-      }
-
-      function showLevelToast(lv){
-        var t = $("levelToast");
-        $("toastLevel").textContent = lv >= 50 ? "LEVEL 50 — LEGEND" : "LEVEL " + lv;
-        $("toastMsg").textContent = LEVEL_MSGS[lv - 1] || "";
-        t.classList.add("show");
-        setTimeout(function(){ t.classList.remove("show"); }, 1500);
-      }
-
-      function die(){
-        if (ghostTimer > 0) return;
-        MODE = "over";
-        shake = 14; flash = 0.55;
-        sfx.hit();
-        var skin = SKINS.filter(function(s){ return s.id === state.skin; })[0] || SKINS[0];
-        burst(bird.x, bird.y, skin.body, 34);
-        burst(bird.x, bird.y, "#ffffff", 14);
-        var lv = levelOf(score);
-        var isBest = score > state.best;
-        if (isBest) state.best = score;
-        if (lv > state.maxLevel) state.maxLevel = lv;
-        if (lv > state.bestLevel) state.bestLevel = lv;
-        saveGame();
-        // tier unlock check
-        var newTier = null;
-        TIERS.forEach(function(t){ if (lv >= t.level && !runTierShown["seen" + t.level]) { /* handled below */ } });
-        TIERS.forEach(function(t){
-          if (state.maxLevel >= t.level && !state["tierSeen_" + t.key]) { newTier = t; }
-        });
-        setTimeout(function(){
-          $("roastText").textContent = pickRoast(score);
-          $("finalScore").textContent = score;
-          $("finalLevel").textContent = lv;
-          $("finalBest").textContent = state.best;
-          $("newBestTag").className = "newbest" + (isBest && score > 0 ? " on" : "");
-          // revive button
-          var rb = $("reviveBtn");
-          if (state.revives > 0){ rb.hidden = false; $("reviveLabel").textContent = "Revive (" + state.revives + " left)"; }
-          else rb.hidden = true;
-          // certificate button + progress
-          var nextTier = null;
-          TIERS.forEach(function(t){ if (!nextTier && state.maxLevel < t.level) nextTier = t; });
-          var cb = $("certBtn");
-          if (newTier){
-            state["tierSeen_" + newTier.key] = true;
-            state.lastTier = newTier;
-            cb.hidden = false;
-            cb.onclick = function(){ openCert(newTier); };
-            sfx.fanfare();
-            toast(newTier.name + " certificate unlocked!");
-            state.revives += 1;
-            renderRevives();
-            saveGame();
-          } else {
-            var highest = null;
-            TIERS.forEach(function(t){ if (state.maxLevel >= t.level) highest = t; });
-            if (highest){ cb.hidden = false; cb.onclick = function(){ openCert(highest); }; }
-            else cb.hidden = true;
-          }
-          if (nextTier){
-            var prevLv = nextTier.level === 10 ? 0 : (nextTier.level === 25 ? 10 : 25);
-            var pct = Math.round(((state.maxLevel - prevLv) / (nextTier.level - prevLv)) * 100);
-            $("certProgress").style.width = Math.min(100, pct) + "%";
-            $("certProgressNote").textContent = "Level " + state.maxLevel + " of " + nextTier.level + " — next certificate: " + nextTier.name;
-          } else {
-            $("certProgress").style.width = "100%";
-            $("certProgressNote").textContent = "All 3 certificates earned. You are the final boss now.";
-          }
-          $("overOverlay").hidden = false;
-          refreshOverlayClass();
-          renderRoad(); renderCerts(); renderSkins();
-        }, 620);
-        draw();
-      }
-
-      function pickRoast(s){
-        var arr = s === 0 ? ROASTS.zero : s < 10 ? ROASTS.low : s < 25 ? ROASTS.mid : s < 50 ? ROASTS.high : s < 100 ? ROASTS.pro : ROASTS.legend;
-        return arr[Math.floor(Math.random() * arr.length)];
-      }
-
-      function revive(){
-        if (state.revives <= 0 || MODE !== "over") return;
-        state.revives -= 1;
-        renderRevives();
-        saveGame();
-        $("overOverlay").hidden = true;
-        refreshOverlayClass();
-        bird.y = H * 0.46; bird.vy = 0; bird.rot = 0;
-        // push pipes away from the bird
-        pipes = pipes.filter(function(p){ return p.x > bird.x + 190 || p.x + p.w < bird.x - 60; });
-        ghostTimer = 110;
-        MODE = "playing";
-        toast("Revived! You're ghost-proof for a moment — fly!");
-        sfx.level();
-      }
-
-      /* ---------- drawing ---------- */
-      function initBg(){
-        bgStars = [];
-        for (var i = 0; i < 70; i++) bgStars.push({ x: Math.random(), y: Math.random() * 0.85, s: Math.random() * 1.7 + 0.4, tw: Math.random() * Math.PI * 2 });
-        cityFar = []; cityNear = [];
-        var x = 0;
-        while (x < 1.6){ var w = 0.05 + Math.random() * 0.07; cityFar.push({ x: x, w: w, h: 0.1 + Math.random() * 0.16 }); x += w + 0.008; }
-        x = 0;
-        while (x < 1.6){ var w2 = 0.07 + Math.random() * 0.09; cityNear.push({ x: x, w: w2, h: 0.05 + Math.random() * 0.1 }); x += w2 + 0.01; }
-      }
-      function drawCity(layer, baseY, color, par){
-        ctx.fillStyle = color;
-        layer.forEach(function(b){
-          var bx = ((b.x - (scrollX * par) % 1.6) + 1.6) % 1.6 - 0.3;
-          var bw = b.w * W, bh = b.h * H;
-          ctx.fillRect(bx * W, baseY - bh, bw, bh);
-        });
-      }
-      function draw(){
-        if (!W) resize();
-        ctx.save();
-        if (shake > 0){ ctx.translate((Math.random()-0.5) * shake, (Math.random()-0.5) * shake); shake *= 0.88; if (shake < 0.4) shake = 0; }
-        // sky
-        var sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, "#120736"); sky.addColorStop(0.55, "#1d0b4a"); sky.addColorStop(1, "#0a0424");
-        ctx.fillStyle = sky; ctx.fillRect(-20, -20, W + 40, H + 40);
-        // moon glow
-        var mg = ctx.createRadialGradient(W * 0.8, H * 0.16, 4, W * 0.8, H * 0.16, 90);
-        mg.addColorStop(0, "rgba(255,244,190,0.9)"); mg.addColorStop(0.25, "rgba(255,230,150,0.35)"); mg.addColorStop(1, "rgba(255,230,150,0)");
-        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(W * 0.8, H * 0.16, 90, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff3bd"; ctx.beginPath(); ctx.arc(W * 0.8, H * 0.16, 21, 0, Math.PI * 2); ctx.fill();
-        // stars
-        bgStars.forEach(function(s, i){
-          var a = 0.35 + 0.3 * Math.sin(frame * 0.03 + s.tw);
-          ctx.fillStyle = "rgba(255,255,255," + Math.max(0.08, a) + ")";
-          ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.s, 0, Math.PI * 2); ctx.fill();
-        });
-        // skyline
-        drawCity(cityFar, H * 0.94, "rgba(64,38,130,0.55)", 0.004);
-        drawCity(cityNear, H * 0.965, "rgba(30,16,72,0.9)", 0.01);
-        // ground grid
-        ctx.fillStyle = "#0d0630"; ctx.fillRect(-20, H * 0.965, W + 40, H * 0.035 + 20);
-        ctx.strokeStyle = "rgba(46,230,255,0.5)"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-20, H * 0.965); ctx.lineTo(W + 20, H * 0.965); ctx.stroke();
-        ctx.strokeStyle = "rgba(139,92,255,0.35)"; ctx.lineWidth = 1;
-        var gridOff = (frame * speedFor(levelOf(score)) * 0.9) % 34;
-        for (var gx = -gridOff; gx < W; gx += 34){
-          ctx.beginPath(); ctx.moveTo(gx, H * 0.965); ctx.lineTo(gx - 8, H); ctx.stroke();
-        }
-        // pipes
-        var lv = levelOf(score);
-        pipes.forEach(function(p){ drawPipe(p, gapFor(lv)); });
-        // particles
-        particles.forEach(function(p){
-          ctx.globalAlpha = Math.max(0, p.life);
-          ctx.fillStyle = p.color;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
-        });
-        ctx.globalAlpha = 1;
-        // bird
-        if (MODE !== "over" || shake > 0) drawBird();
-        ctx.restore();
-        if (flash > 0){
-          ctx.fillStyle = "rgba(255,60,90," + flash + ")";
-          ctx.fillRect(0, 0, W, H);
-          flash *= 0.85; if (flash < 0.02) flash = 0;
-        }
-        if (ghostTimer > 0 && MODE === "playing"){
-          ctx.fillStyle = "rgba(255,255,255,0.85)";
-          ctx.font = "800 13px system-ui, sans-serif"; ctx.textAlign = "center";
-          ctx.fillText("GHOST MODE", W / 2, H - 14);
-        }
-      }
-      function drawPipe(p, gap){
-        var w = p.w, x = p.x;
-        var grad = ctx.createLinearGradient(x, 0, x + w, 0);
-        grad.addColorStop(0, "#0e2a4a"); grad.addColorStop(0.5, "#14507a"); grad.addColorStop(1, "#0a1e38");
-        ctx.fillStyle = grad;
-        ctx.strokeStyle = "rgba(46,230,255,0.85)"; ctx.lineWidth = 2;
-        ctx.shadowColor = "rgba(46,230,255,0.55)"; ctx.shadowBlur = 12;
-        // top
-        ctx.fillRect(x, -6, w, p.top); ctx.strokeRect(x, -6, w, p.top + 6);
-        ctx.fillRect(x - 5, p.top - 26, w + 10, 26); ctx.strokeRect(x - 5, p.top - 26, w + 10, 26);
-        // bottom
-        var by = p.top + gap;
-        ctx.fillRect(x, by, w, H - by + 6); ctx.strokeRect(x, by, w, H - by + 6);
-        ctx.fillRect(x - 5, by, w + 10, 26); ctx.strokeRect(x - 5, by, w + 10, 26);
-        ctx.shadowBlur = 0;
-        // inner glow lines
-        ctx.strokeStyle = "rgba(182,255,60,0.35)"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(x + w/2, 0); ctx.lineTo(x + w/2, p.top - 30); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(x + w/2, by + 30); ctx.lineTo(x + w/2, H); ctx.stroke();
-      }
-      function drawBird(){
-        var skin = SKINS.filter(function(s){ return s.id === state.skin; })[0] || SKINS[0];
-        var blink = ghostTimer > 0 && Math.floor(frame / 5) % 2 === 0;
-        ctx.save();
-        ctx.translate(bird.x, bird.y);
-        ctx.rotate(bird.rot);
-        ctx.globalAlpha = blink ? 0.35 : 1;
-        ctx.shadowColor = skin.body; ctx.shadowBlur = 18;
-        // body
-        var bg2 = ctx.createRadialGradient(-5, -6, 3, 0, 0, bird.r + 4);
-        bg2.addColorStop(0, "#ffffff"); bg2.addColorStop(0.35, skin.body); bg2.addColorStop(1, skin.body);
-        ctx.fillStyle = bg2;
-        ctx.beginPath(); ctx.arc(0, 0, bird.r, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
-        // belly
-        ctx.fillStyle = "rgba(255,255,255,0.75)";
-        ctx.beginPath(); ctx.ellipse(3, 7, 8, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-        // wing
-        var wf = Math.sin(frame * 0.6) * (bird.wing > 0 ? 1 : 0.45);
-        ctx.fillStyle = skin.wing;
-        ctx.save(); ctx.translate(-6, 2); ctx.rotate(-0.5 * wf - 0.15);
-        ctx.beginPath(); ctx.ellipse(-6, 0, 10, 5.5, -0.4, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-        // beak
-        ctx.fillStyle = "#ffd23c";
-        ctx.beginPath(); ctx.moveTo(bird.r - 3, -2); ctx.lineTo(bird.r + 10, 1.5); ctx.lineTo(bird.r - 3, 5); ctx.closePath(); ctx.fill();
-        // eye
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(7, -5, 5.4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#12082e"; ctx.beginPath(); ctx.arc(8.6, -5, 2.7, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(9.5, -6, 1, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-
-      /* ---------- update loop ---------- */
-      var lastTime = 0;
-      function loop(ts){
-        requestAnimationFrame(loop);
-        if (!lastTime) lastTime = ts;
-        var dt = Math.min(32, ts - lastTime); lastTime = ts;
-        var step = dt / 16.7;
-        if (MODE === "playing"){
-          frame += step;
-          scrollX += 0.0016 * step;
-          var lv = levelOf(score);
-          var spd = speedFor(lv) * step;
-          var gap = gapFor(lv);
-          bird.vy += 0.46 * step;
-          if (bird.vy > 11) bird.vy = 11;
-          bird.y += bird.vy * step;
-          bird.rot = Math.max(-0.45, Math.min(1.25, bird.vy * 0.09));
-          if (bird.wing > 0) bird.wing -= 0.08 * step;
-          if (ghostTimer > 0) ghostTimer -= step;
-          // spawn pipes
-          spawnTimer -= spd;
-          var pipeW = 72;
-          if (spawnTimer <= 0){
-            var margin = 52;
-            var top = margin + Math.random() * (H * 0.965 - gap - margin * 2);
-            pipes.push({ x: W + 30, top: top, w: pipeW, passed: false });
-            spawnTimer = 218;
-          }
-          // move + score + collide
-          for (var i = pipes.length - 1; i >= 0; i--){
-            var p = pipes[i];
-            p.x -= spd;
-            if (!p.passed && p.x + p.w < bird.x - bird.r){
-              p.passed = true;
-              score++;
-              var newLv = levelOf(score);
-              if (newLv > lv){
-                if (lv > state.maxCleared){ state.maxCleared = lv; saveGame(); renderRoad(); }
-                sfx.level(); showLevelToast(newLv); burst(bird.x + 26, bird.y, "#ffd23c", 10);
-              }
-              else sfx.score();
-              if (score >= 250 && state.maxCleared < 50){ state.maxCleared = 50; saveGame(); renderRoad(); toast("Level 50 cleared — LEGEND MODE unlocked!"); }
-              updateHUD();
-            }
-            if (p.x + p.w < -40) pipes.splice(i, 1);
-          }
-          // trail
-          if (Math.floor(frame) % 3 === 0) spawnParticle(bird.x - bird.r - 2, bird.y + 4, "rgba(46,230,255,0.5)", 1.8);
-          // collisions
-          if (bird.y + bird.r > H * 0.965 || bird.y - bird.r < 0){
-            if (ghostTimer <= 0){ bird.y = Math.min(bird.y, H * 0.965 - bird.r); die(); }
-            else bird.y = Math.max(bird.r, Math.min(bird.y, H * 0.965 - bird.r));
-          } else if (ghostTimer <= 0){
-            for (var j = 0; j < pipes.length; j++){
-              var q = pipes[j];
-              if (bird.x + bird.r - 3 > q.x && bird.x - bird.r + 3 < q.x + q.w){
-                if (bird.y - bird.r + 3 < q.top || bird.y + bird.r - 3 > q.top + gap){ die(); break; }
-              }
-            }
-          }
-        } else if (MODE === "menu"){
-          frame += step * 0.6;
-          scrollX += 0.0011 * step;
-          if (bird) { bird.y = H * 0.46 + Math.sin(frame * 0.045) * 13; bird.rot = Math.sin(frame * 0.045 + 0.6) * 0.1; }
-        } else if (MODE === "over"){
-          frame += step * 0.4;
-        }
-        // particles always update
-        for (var k = particles.length - 1; k >= 0; k--){
-          var pt = particles[k];
-          pt.x += pt.vx * step; pt.y += pt.vy * step; pt.vy += 0.05 * step; pt.life -= pt.decay * step;
-          if (pt.life <= 0) particles.splice(k, 1);
-        }
-        draw();
-      }
-
-      /* ---------- controls ---------- */
-      function press(){
-        audio();
-        if (MODE === "playing") flap();
-        else if (MODE === "menu") startRun(highestStart());
-      }
-      stage.addEventListener("pointerdown", function(e){
-        if (e.target.closest("button") || e.target.closest(".overlay")) return;
-        e.preventDefault();
-        press();
-      });
-      stage.addEventListener("touchstart", function(e){
-        if (e.target.closest("button") || e.target.closest(".overlay")) return;
-        e.preventDefault();
-      }, { passive: false });
-      document.addEventListener("keydown", function(e){
-        if (e.code === "Space"){
-          var tag = (document.activeElement && document.activeElement.tagName) || "";
-          if (tag === "INPUT" || tag === "TEXTAREA") return;
-          e.preventDefault();
-          if (MODE === "paused") resumeGame(); else press();
-        }
-        if (e.key === "Escape" && !$("certModal").hidden) $("certModal").hidden = true;
-      });
-      $("playBtn").addEventListener("click", function(){ audio(); startRun(highestStart()); });
-      $("retryBtn").addEventListener("click", function(){ audio(); startRun(runStart); });
-      $("reviveBtn").addEventListener("click", revive);
-      $("shareBtn").addEventListener("click", function(){
-        shareText("I scored " + score + " (Level " + levelOf(score) + ") in Flap Rush — 50 levels, zero ads. Think you can beat that? My invite code: " + state.myCode);
-      });
-      $("pauseBtn").addEventListener("click", function(){
-        if (MODE === "playing"){ MODE = "paused"; $("pauseOverlay").hidden = false; refreshOverlayClass(); }
-        else if (MODE === "paused") resumeGame();
-      });
-      function resumeGame(){ if (MODE === "paused"){ MODE = "playing"; $("pauseOverlay").hidden = true; refreshOverlayClass(); } }
-      $("resumeBtn").addEventListener("click", resumeGame);
-      $("quitBtn").addEventListener("click", function(){
-        MODE = "menu";
-        $("pauseOverlay").hidden = true;
-        $("startOverlay").hidden = false;
-        refreshOverlayClass();
-        resetRun(); updateHUD();
-      });
-      $("soundBtn").addEventListener("click", function(){
-        state.sound = !state.sound;
-        $("soundOnIcon").style.display = state.sound ? "" : "none";
-        $("soundOffIcon").style.display = state.sound ? "none" : "";
-        saveGame();
-        toast(state.sound ? "Sound on" : "Sound off");
-      });
-
-      /* ---------- init ---------- */
-      $("nameInput").value = state.name || "";
-      $("soundOnIcon").style.display = state.sound ? "" : "none";
-      $("soundOffIcon").style.display = state.sound ? "none" : "";
-      resize();
-      initBg();
-      resetRun();
-      updateHUD();
-      refreshOverlayClass();
-      renderSkins(); renderCerts(); renderRoad(); renderRevives();
-      requestAnimationFrame(function(ts){ resize(); resetRun(); requestAnimationFrame(loop); });
-    })();
-    </script>
+    <script src="js/game-data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/progression.js"></script>
+    <script src="js/qr.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/app.js"></script>
   </body>
 </html>

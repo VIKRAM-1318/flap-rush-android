@@ -3,13 +3,15 @@ name: Build APK
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out
+      - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -18,12 +20,50 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Node.js for game validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run JS syntax and unit tests
+        run: |
+          node --check app/src/main/assets/js/audio.js
+          node --check app/src/main/assets/js/qr.js
+          node --check app/src/main/assets/js/app.js
+          node tests/run-tests.js
+
+      - name: Run Android lint
+        run: bash gradlew lintDebug --stacktrace
+
       - name: Build debug APK
         run: bash gradlew assembleDebug --stacktrace
 
-      - name: Upload APK
+      - name: Build unsigned release APK
+        run: bash gradlew assembleRelease --stacktrace
+
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: flap-rush-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Upload unsigned release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: flap-rush-release-unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: ignore
+
+      - name: Upload build and lint logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            app/build/reports/
+            app/build/outputs/logs/
+          if-no-files-found: ignore
