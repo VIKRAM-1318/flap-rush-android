@@ -7,20 +7,26 @@
   var MAX_REDEEM_CODES = 5;
 
   var UPI_ACCOUNTS = [
-    { id: "9182861548@ibl", label: "UPI 1 (IBL)" },
-    { id: "9182861548-2@ybl", label: "UPI 2 (YBL)" }
+    { key: "ibl", id: "9182861548@ibl", label: "UPI · IBL" },
+    { key: "ybl", id: "9182861548-2@ybl", label: "UPI · YBL" }
   ];
 
-  function isAllowedUpi(id) {
+  function resolveUpiAccount(keyOrId) {
     for (var i = 0; i < UPI_ACCOUNTS.length; i++) {
-      if (UPI_ACCOUNTS[i].id === id) return true;
+      if (UPI_ACCOUNTS[i].key === keyOrId || UPI_ACCOUNTS[i].id === keyOrId) {
+        return UPI_ACCOUNTS[i];
+      }
     }
-    return false;
+    return null;
   }
 
-  function buildUpiUri(upiId, amount) {
-    var pa = isAllowedUpi(upiId) ? upiId : UPI_ACCOUNTS[0].id;
-    var uri = "upi://pay?pa=" + encodeURIComponent(pa) + "&pn=" + encodeURIComponent("Flap Rush") + "&cu=INR";
+  function isAllowedUpi(keyOrId) {
+    return !!resolveUpiAccount(keyOrId);
+  }
+
+  function buildUpiUri(keyOrId, amount) {
+    var acc = resolveUpiAccount(keyOrId) || UPI_ACCOUNTS[0];
+    var uri = "upi://pay?pa=" + encodeURIComponent(acc.id) + "&pn=" + encodeURIComponent("Flap Rush") + "&cu=INR";
     var num = Number(amount);
     if (Number.isFinite(num) && num >= 1 && num <= 100000) {
       uri += "&am=" + (Math.round(num * 100) / 100);
@@ -683,6 +689,7 @@
     TOTAL_PIPES: TOTAL_PIPES,
     MAX_REDEEM_CODES: MAX_REDEEM_CODES,
     UPI_ACCOUNTS: UPI_ACCOUNTS,
+    resolveUpiAccount: resolveUpiAccount,
     isAllowedUpi: isAllowedUpi,
     buildUpiUri: buildUpiUri,
     DIFFICULTIES: DIFFICULTIES,

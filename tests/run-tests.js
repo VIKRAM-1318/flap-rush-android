@@ -331,12 +331,17 @@ test("Redeem code cap and claim-map key filtering", () => {
 });
 
 test("Offline UPI URI builder and ISO QR code encoder", () => {
-  const u1 = Data.buildUpiUri("9182861548@ibl", 0);
-  const u2 = Data.buildUpiUri("9182861548-2@ybl", 49);
+  const u1 = Data.buildUpiUri("ibl", 0);
+  const u2 = Data.buildUpiUri("ybl", 49);
   const uBad = Data.buildUpiUri("attacker@upi", 50);
   assert.strictEqual(u1, "upi://pay?pa=9182861548%40ibl&pn=Flap%20Rush&cu=INR");
   assert.strictEqual(u2, "upi://pay?pa=9182861548-2%40ybl&pn=Flap%20Rush&cu=INR&am=49");
   assert(uBad.startsWith("upi://pay?pa=9182861548%40ibl"), "Disallowed UPI ID must fall back to allowlisted ID");
+
+  const appHtml = fs.readFileSync(path.join(ASSETS, "index.html"), "utf8");
+  const docsHtml = fs.readFileSync(path.join(ROOT, "docs", "index.html"), "utf8");
+  assert(!appHtml.includes("9182861548"), "Phone number must be hidden from app index.html");
+  assert(!docsHtml.includes("9182861548"), "Phone number must be hidden from docs/index.html");
 
   [u1, u2].forEach((uri) => {
     const qr = QR.encode(uri);

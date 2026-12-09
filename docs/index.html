@@ -167,7 +167,7 @@
               </a>
             </div>
             <div class="hash-box">
-              <code>SHA-256: 003453050C89B6B20CBA325F64EFB6EEE18ABEC0EFE7AA1D1358680257DF5952</code>
+              <code>SHA-256: D75568D8F3FD218C058EA36557DBE4E8BF39E5D60EC05AB19C3475797A8F84C8</code>
               <button class="mini-pill active" id="copyHashBtn" type="button">Copy</button>
             </div>
           </div>
@@ -199,10 +199,10 @@
 
         <div class="coffee-box">
           <div>
-            <h3 style="margin:0 0 6px;font-size:1.15rem;">1. Choose UPI ID</h3>
+            <h3 style="margin:0 0 6px;font-size:1.15rem;">1. Choose UPI Method</h3>
             <div class="seg-grid" id="upiSelector">
-              <button class="seg-btn active" data-upi="9182861548@ibl" type="button">9182861548@ibl</button>
-              <button class="seg-btn" data-upi="9182861548-2@ybl" type="button">9182861548-2@ybl</button>
+              <button class="seg-btn active" data-upi="ibl" type="button">UPI · IBL</button>
+              <button class="seg-btn" data-upi="ybl" type="button">UPI · YBL</button>
             </div>
 
             <h3 style="margin:18px 0 6px;font-size:1.15rem;">2. Donate Based on Your Capability (INR)</h3>
@@ -217,10 +217,9 @@
             <input class="amt-input" id="customAmtInput" type="number" min="1" max="100000" step="1" placeholder="Enter any custom amount in ₹ (or leave empty for Any)" />
 
             <div class="cta-row" style="margin-top:16px;margin-bottom:0;">
-              <a class="btn gold" id="upiOpenLink" href="upi://pay?pa=9182861548%40ibl&pn=Flap%20Rush&cu=INR">
+              <a class="btn gold" id="upiOpenLink" href="#support">
                 ☕ Open UPI App
               </a>
-              <button class="btn" id="copyUpiBtn" type="button">Copy UPI ID</button>
               <button class="btn pink" id="downloadQrBtn" type="button">Save QR PNG</button>
             </div>
           </div>
@@ -229,7 +228,7 @@
             <div class="qr-frame">
               <canvas id="landingQrCanvas" aria-label="Dynamic UPI payment QR code"></canvas>
             </div>
-            <div class="qr-meta" id="upiMetaText">UPI ID: <b>9182861548@ibl</b> · Amount: <b>Any</b></div>
+            <div class="qr-meta" id="upiMetaText">Method: <b>UPI · IBL</b> · Amount: <b>Any</b></div>
             <div style="font-size:0.76rem;color:var(--muted);font-weight:600;">
               Generated locally in your browser · Scan with GPay, PhonePe, Paytm, or BHIM
             </div>

@@ -389,10 +389,10 @@
         <div class="sub-body">
           <div class="panel">
             <h3>Voluntary Support</h3>
-            <p class="panel-note">100% optional. Flap Rush stays ad-free and offline regardless. Pick a UPI ID and any amount you are comfortable with.</p>
+            <p class="panel-note">100% optional. Flap Rush stays ad-free and offline regardless. Pick a UPI method and any amount you are comfortable with.</p>
             <div class="seg-row two" id="upiIdSelector">
-              <button class="seg-btn active" data-upi="9182861548@ibl" type="button">9182861548@ibl</button>
-              <button class="seg-btn" data-upi="9182861548-2@ybl" type="button">9182861548-2@ybl</button>
+              <button class="seg-btn active" data-upi="ibl" type="button">UPI · IBL</button>
+              <button class="seg-btn" data-upi="ybl" type="button">UPI · YBL</button>
             </div>
           </div>
 
@@ -412,14 +412,13 @@
 
           <div class="panel qr-panel">
             <h3>Offline UPI QR Code</h3>
-            <p class="panel-note" id="upiActiveMeta">UPI ID: 9182861548@ibl · Amount: Any</p>
+            <p class="panel-note" id="upiActiveMeta">Method: UPI · IBL · Amount: Any amount</p>
             <div class="qr-frame">
               <canvas id="upiQrCanvas" aria-label="UPI payment QR code"></canvas>
             </div>
             <div class="stack-btns" style="margin-top:12px;">
-              <button class="btn primary" id="upiOpenBtn" type="button">Open UPI App</button>
               <div class="split-btns">
-                <button class="btn" id="upiCopyBtn" type="button">Copy UPI ID</button>
+                <button class="btn primary" id="upiOpenBtn" type="button">Open UPI App</button>
                 <button class="btn gold" id="upiShareQrBtn" type="button">Share QR</button>
               </div>
             </div>

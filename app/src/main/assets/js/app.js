@@ -20,7 +20,7 @@
   var lastCertTier = null;
   var pendingTutorialRunLevel = null;
   var resetArmed = false;
-  var selectedUpiId = Data.UPI_ACCOUNTS[0].id;
+  var selectedUpiKey = Data.UPI_ACCOUNTS[0].key;
   var selectedUpiAmt = 0;
   var toastTimer = null;
   var bannerTimer = null;
@@ -517,15 +517,16 @@
 
   function renderSupport() {
     $("upiIdSelector").querySelectorAll(".seg-btn").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-upi") === selectedUpiId);
+      b.classList.toggle("active", b.getAttribute("data-upi") === selectedUpiKey);
     });
     $("upiAmtPresets").querySelectorAll(".seg-btn").forEach(function (b) {
       var amt = Number(b.getAttribute("data-amt") || 0);
       b.classList.toggle("active", amt === selectedUpiAmt);
     });
+    var acc = Data.resolveUpiAccount(selectedUpiKey) || Data.UPI_ACCOUNTS[0];
     var amtLabel = selectedUpiAmt > 0 ? ("₹" + selectedUpiAmt) : "Any amount";
-    $("upiActiveMeta").textContent = "UPI ID: " + selectedUpiId + " · Amount: " + amtLabel;
-    var uri = Data.buildUpiUri(selectedUpiId, selectedUpiAmt);
+    $("upiActiveMeta").textContent = "Method: " + acc.label + " · Amount: " + amtLabel;
+    var uri = Data.buildUpiUri(selectedUpiKey, selectedUpiAmt);
     if (QR) {
       QR.renderToCanvas($("upiQrCanvas"), uri, { sizePx: 210 });
     }
@@ -687,7 +688,7 @@
     var upi = btn.getAttribute("data-upi");
     if (Data.isAllowedUpi(upi)) {
       Audio.sfx.click();
-      selectedUpiId = upi;
+      selectedUpiKey = upi;
       renderSupport();
     }
   });
@@ -711,22 +712,17 @@
     renderSupport();
   });
 
-  $("upiCopyBtn").addEventListener("click", function () {
-    Audio.sfx.click();
-    copyToClipboard(selectedUpiId, "UPI ID copied: " + selectedUpiId);
-  });
-
   $("upiOpenBtn").addEventListener("click", function () {
     Audio.sfx.click();
-    var uri = Data.buildUpiUri(selectedUpiId, selectedUpiAmt);
+    var uri = Data.buildUpiUri(selectedUpiKey, selectedUpiAmt);
     try {
       if (window.FlapBridge && typeof window.FlapBridge.openUpiIntent === "function") {
         var ok = window.FlapBridge.openUpiIntent(uri);
-        if (!ok) toast("No UPI app found — scan QR or copy UPI ID");
+        if (!ok) toast("No UPI app found — scan QR code to pay");
         return;
       }
     } catch (e) {}
-    copyToClipboard(selectedUpiId, "Copied UPI ID: " + selectedUpiId);
+    toast("Scan the UPI QR code with your payment app");
   });
 
   $("upiShareQrBtn").addEventListener("click", function () {
@@ -740,7 +736,7 @@
           url,
           fname,
           "Support Flap Rush (UPI)",
-          "UPI ID: " + selectedUpiId
+          "Scan this QR code in any UPI app to support Flap Rush."
         );
         return;
       }

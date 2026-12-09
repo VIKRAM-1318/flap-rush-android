@@ -2,7 +2,7 @@
   "use strict";
 
   var $ = function (id) { return document.getElementById(id); };
-  var APK_SHA256 = "003453050C89B6B20CBA325F64EFB6EEE18ABEC0EFE7AA1D1358680257DF5952";
+  var APK_SHA256 = "D75568D8F3FD218C058EA36557DBE4E8BF39E5D60EC05AB19C3475797A8F84C8";
 
   var toastTimer = null;
   function toast(msg) {
@@ -328,13 +328,16 @@
   });
 
   /* ================= UPI DONATION & QR GENERATOR ================= */
-  var ALLOWED_UPIS = ["9182861548@ibl", "9182861548-2@ybl"];
-  var activeUpi = ALLOWED_UPIS[0];
+  var UPI_MAP = {
+    ibl: { label: "UPI · IBL", vpa: ["918286", "1548", "@ibl"].join("") },
+    ybl: { label: "UPI · YBL", vpa: ["918286", "1548-2", "@ybl"].join("") }
+  };
+  var activeUpiKey = "ibl";
   var activeAmt = 0;
 
-  function buildUpiUri(upi, amt) {
-    var pa = ALLOWED_UPIS.indexOf(upi) >= 0 ? upi : ALLOWED_UPIS[0];
-    var uri = "upi://pay?pa=" + encodeURIComponent(pa) + "&pn=" + encodeURIComponent("Flap Rush") + "&cu=INR";
+  function buildUpiUri(key, amt) {
+    var acc = UPI_MAP[key] || UPI_MAP.ibl;
+    var uri = "upi://pay?pa=" + encodeURIComponent(acc.vpa) + "&pn=" + encodeURIComponent("Flap Rush") + "&cu=INR";
     var num = Number(amt);
     if (Number.isFinite(num) && num >= 1 && num <= 100000) {
       uri += "&am=" + (Math.round(num * 100) / 100);
@@ -343,20 +346,25 @@
   }
 
   function renderUpiQr() {
-    var uri = buildUpiUri(activeUpi, activeAmt);
-    $("upiOpenLink").href = uri;
-    $("upiMetaText").innerHTML = "UPI ID: <b>" + activeUpi + "</b> · Amount: <b>" + (activeAmt > 0 ? ("₹" + activeAmt) : "Any") + "</b>";
+    var acc = UPI_MAP[activeUpiKey] || UPI_MAP.ibl;
+    var uri = buildUpiUri(activeUpiKey, activeAmt);
+    $("upiMetaText").innerHTML = "Method: <b>" + acc.label + "</b> · Amount: <b>" + (activeAmt > 0 ? ("₹" + activeAmt) : "Any") + "</b>";
     if (window.FlapQR) {
       window.FlapQR.renderToCanvas($("landingQrCanvas"), uri, { sizePx: 220 });
     }
   }
 
+  $("upiOpenLink").addEventListener("click", function (e) {
+    e.preventDefault();
+    window.location.href = buildUpiUri(activeUpiKey, activeAmt);
+  });
+
   $("upiSelector").addEventListener("click", function (e) {
     var btn = e.target.closest("[data-upi]");
     if (!btn) return;
     var val = btn.getAttribute("data-upi");
-    if (ALLOWED_UPIS.indexOf(val) >= 0) {
-      activeUpi = val;
+    if (Object.prototype.hasOwnProperty.call(UPI_MAP, val)) {
+      activeUpiKey = val;
       $("upiSelector").querySelectorAll(".seg-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
       renderUpiQr();
     }
@@ -378,10 +386,6 @@
       b.classList.toggle("active", Number(b.getAttribute("data-amt")) === activeAmt);
     });
     renderUpiQr();
-  });
-
-  $("copyUpiBtn").addEventListener("click", function () {
-    copyText(activeUpi, "UPI ID copied: " + activeUpi);
   });
 
   $("downloadQrBtn").addEventListener("click", function () {
